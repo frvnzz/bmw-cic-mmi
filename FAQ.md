@@ -33,8 +33,9 @@ How to tell which one you have:
 - **Screen:** CIC HIGH has a wide 8.8" or 10.2" screen. Business has a smaller 6.5" one.
 - **Installer:** `CICINFO.TXT` on the stick names the project, e.g. `CicHighEceUsaRoot` on CIC HIGH.
 
-Support depends on the **HmiMain build**, not the car model or the head unit's part number. The installer writes the
-build to `CICINFO.TXT` on the stick. Compare it with the list in
+Support depends on the **HmiMain build**, not the car model or the head unit's part number. On a supported build the
+install menu names it in `INSTMENU.TXT` on the stick (`build: CarPlay's HmiMain profile ...`). On any other build it
+offers only Extract FS0, and `cpl/tools/extract_fs0.py` prints the build. Compare it with the list in
 [`cpl/README.md`](cpl/README.md#supported-hmimain-builds).
 
 ### Which iPhones work?
@@ -107,7 +108,8 @@ Yes, one after the other without a reboot. See [`cpl/README.md`](cpl/README.md#a
 
 ### What do I put in an issue?
 
-- Car, year, HmiMain build and DSP image (from `CICINFO.TXT`), and the release you installed.
+- Car, year, HmiMain build (from `INSTMENU.TXT`), DSP image (the `IMAGE` line in `CPLINSTALL.TXT`), and the release
+  you installed.
 - Phone model and OS version, wired or wireless, and which adapter.
 - With `logs.on` in `CPLSET/`: `CICINFO.TXT`, `CPLINSTALL.TXT` and the `CPLOGS/` folder from the stick.
 
