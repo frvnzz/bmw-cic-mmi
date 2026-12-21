@@ -19,7 +19,8 @@ HmiMain build or DSP image** form. If you can add the build yourself, a pull req
 
 ## Sending a change
 
-- **Ask in an issue first.** The maintainer may already have the same change, released or on its way.
+- **Send fixes as a pull request.** Before a larger feature, ask in an issue first: the maintainer may already have
+  the same change, released or on its way.
 - **Open the pull request against `main`.** The maintainer moves it to `milestone`.
 - **Leave out unrelated commits and files.**
 - **Leave `aa/` as it is.** It stays unchanged until this repository is merged back into
