@@ -1,0 +1,2 @@
+# libFuzzer keeps its memory-watch thread until exit, which LeakSanitizer reports as a leak in every fork-mode job.
+leak:fuzzer::StartRssThread

@@ -1,0 +1,9 @@
+corpus/
+crashes/
+logs/
+# libFuzzer writes these into the current folder when a harness runs without run.sh
+crash-*
+leak-*
+timeout-*
+oom-*
+slow-unit-*
