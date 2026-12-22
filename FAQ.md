@@ -35,7 +35,8 @@ How to tell which one you have:
 
 Support depends on the **HmiMain build**, not the car model or the head unit's part number. On a supported build the
 install menu names it in `INSTMENU.TXT` on the stick (`build: CarPlay's HmiMain profile ...`). On any other build it
-offers only Extract FS0, and `cpl/tools/extract_fs0.py` prints the build. Compare it with the list in
+offers only Extract FS0, or copies FS0 to the stick by itself after a 10 s countdown if it cannot read the iDrive knob,
+and `cpl/tools/extract_fs0.py` prints the build. Compare it with the list in
 [`cpl/README.md`](cpl/README.md#supported-hmimain-builds).
 
 ### Which iPhones work?
