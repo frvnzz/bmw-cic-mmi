@@ -21,7 +21,7 @@ HmiMain build or DSP image** form. If you can add the build yourself, a pull req
 
 - **Send fixes as a pull request.** Before a larger feature, ask in an issue first: the maintainer may already have
   the same change, released or on its way.
-- **Open the pull request against `main`.** The maintainer moves it to `milestone`.
+- **Base your branch on `milestone` and open the pull request against it.**
 - **Leave out unrelated commits and files.**
 - **Leave `aa/` as it is.** It stays unchanged until this repository is merged back into
   [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto). Send Android Auto changes
