@@ -65,9 +65,10 @@ your VIN and other private data. Search the open issues first, because your buil
 
 ### Why does the stick do nothing?
 
-No reboot, no `CICINFO.TXT`? Check the port, then that the stick is FAT32 and the zip's contents are at its root,
-not in a folder. The stick also has to be partitioned as MBR: the CIC runs none of its scripts from a GPT stick, which
-Windows may create. It doesn't need to be under 8 GB: 64 GB sticks work too. Plug it in once the CIC has fully started.
+No menu on the screen and no `INSTALL.TXT` on the stick afterwards? Check the port, then that the stick is FAT32 and the
+zip's contents are at its root, not in a folder. The stick also has to be partitioned as MBR: the CIC runs none of its
+scripts from a GPT stick, which Windows may create. It doesn't need to be under 8 GB: 64 GB sticks work too. Plug it in
+once the CIC has fully started.
 
 ### How do I update to a new release?
 
