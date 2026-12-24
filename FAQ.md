@@ -33,10 +33,11 @@ How to tell which one you have:
 - **Screen:** CIC HIGH has a wide 8.8" or 10.2" screen. Business has a smaller 6.5" one.
 - **Installer:** `CICINFO.TXT` on the stick names the project, e.g. `CicHighEceUsaRoot` on CIC HIGH.
 
-Support depends on the **HmiMain build**, not the car model or the head unit's part number. On a supported build the
-install menu names it in `INSTMENU.TXT` on the stick (`build: CarPlay's HmiMain profile ...`). On any other build it
-offers only Extract FS0, or copies FS0 to the stick by itself after a 10 s countdown if it cannot read the iDrive knob,
-and `cpl/tools/extract_fs0.py` prints the build. Compare it with the list in
+Support depends on the **HmiMain build**, not the car model or the head unit's part number. The install menu names it
+in `INSTMENU.TXT` on the stick (`build: HmiMain CIC_L6_..._Release B....-...-.... Build N ...`), on a supported build
+followed by `build: CarPlay's HmiMain profile ...`. On any other build it offers only Extract FS0, or copies FS0 to the
+stick by itself after a 10 s countdown if it cannot read the iDrive knob. If the log says `build name not found`,
+`cpl/tools/extract_fs0.py` prints the build from that copy. Compare it with the list in
 [`cpl/README.md`](cpl/README.md#supported-hmimain-builds).
 
 ### Which iPhones work?
