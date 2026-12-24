@@ -1,26 +1,12 @@
 # Contributing
 
-Thanks for helping. This page says how to report a problem, ask for a new HmiMain build and send a change.
-
-## Before you start
-
-- Read the [FAQ](FAQ.md) and [Troubleshooting](cpl/README.md#troubleshooting).
-- Search the open issues and pull requests, and try the latest release: many reports are already fixed there.
-
-## Reporting a problem
-
-Open an issue with the **Problem report** form and attach the logs it asks for. Without logs a problem can rarely be
-found. Never attach `fs0.img` (it holds the VIN and other private data) or your `MFI/` files.
-
-## Asking for a new HmiMain build
-
-Follow [Supported HmiMain builds](cpl/README.md#supported-hmimain-builds) and open an issue with the **Unsupported
-HmiMain build or DSP image** form. If you can add the build yourself, a pull request is welcome too.
+This page says how to send a change as a pull request. Problems and new HmiMain builds go in an issue: the
+[FAQ](FAQ.md#what-do-i-put-in-an-issue) says what to put in it.
 
 ## Sending a change
 
-- **Send fixes as a pull request.** Before a larger feature, ask in an issue first: the maintainer may already have
-  the same change, released or on its way.
+- **Send fixes as a pull request.** Search the open pull requests first, and before a larger feature ask in an issue:
+  the maintainer may already have the same change, released or on its way.
 - **Base your branch on `milestone` and open the pull request against it.**
 - **Leave out unrelated commits and files.**
 - **Leave `aa/` as it is.** It stays unchanged until this repository is merged back into
