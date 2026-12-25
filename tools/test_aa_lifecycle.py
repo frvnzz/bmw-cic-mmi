@@ -151,7 +151,7 @@ static int mock_create(int*,const void*,void* (*)(void*),void*) { assert(0); ret
 #define open(p,f,m) (-1)
 #define close(f) ((void)0)
 """ + part("typedef int (*fn_int)(void);", "static volatile int g_live_disp") + r"""
-static fn_vint g_aa_voice_conn, g_aa_mic_conn;
+static fn_vint g_aa_voice_conn, g_aa_voice_drop, g_aa_mic_conn;
 static volatile int g_live_disp;
 """ + part("static int g_dsp_pid = 0;", "static int g_dsp_attempted") + part(
     "static int live_reap() {", "/* The HMI menu") + r"""
