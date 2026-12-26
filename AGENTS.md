@@ -98,8 +98,9 @@ under the CIC's `/bin/ksh`.
   headers from C, so they have to stay valid C.
 - The install menu's Extract FS0 writes `CICVER/fs0.img`; `cpl/tools/extract_fs0.py` takes `HmiMain` and
   `dvd_dm642.bin` out of it. The maintainer often adds a build from those two files shared in an issue.
-- Add the build to the table in [cpl/README.md](cpl/README.md#supported-hmimain-builds) as 🟡. It becomes ✅ only
-  after someone reports it working in a car, and the pull request links that report.
+- Add the build to the table in [cpl/README.md](cpl/README.md#supported-hmimain-builds): 🟢 from B1107 on, 🟡 before
+  that (older USB host driver). 🟢 becomes ✅ only after someone reports it working in a car, and the pull request links
+  that report.
 - A new DSP image touches `com/c64avc/scripts/dsp_build.sh`, `blob_patch.py`, `shim_image_<size>.h` and
   `shim_image.h`, `DSP_IMAGES` in `build.py`, `cpl_dsp` in `cpl_install.sh`, `dspload.c`, and the image lists in
   `com/c64avc/README.md` and `cpl/README.md`.
@@ -129,7 +130,7 @@ under the CIC's `/bin/ksh`.
   instead.
 - Never commit `fs0.img` (it holds the VIN and owner data), HmiMain, DSP images or other BMW software, or an Apple
   MFi certificate or key, and never attach `fs0.img` or MFi files anywhere. HmiMain and `dvd_dm642.bin` are shared in
-  an issue only to add a build. `.gitignore` only covers build output, so check what you stage.
+  an issue only to add a build. `.gitignore` only knows their usual names, so check what you stage.
 - Logs and files attached to issues can hold private data: use them locally, never re-post or commit them. If
   someone posts `fs0.img` or their VIN, tell them to delete it.
 
