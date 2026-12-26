@@ -90,8 +90,9 @@ If your HmiMain or DSP image is not listed:
 ## Wireless
 
 Wireless CarPlay needs a USB Wi-Fi + Bluetooth dongle with the Realtek **RTL8821CU** chip. Tested: TP-Link Archer
-T2UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles should work but are untested. Dongles with other Realtek chips
-(RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
+T2UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles are mostly untested, and only recognised with one of Realtek's
+own USB IDs (`0bda:c820` and a few more, see `is_rtl8821cu()` in `src/cic/usb_rtl8821cu_qnx.c`). Dongles with other
+Realtek chips (RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
 
 ## Button remapping (`CPLSET/buttons.txt`)
 
@@ -108,6 +109,12 @@ The scroll wheel as the iDrive knob: `mfl_wheel=knob`, `mfl_wheel_press=select`,
 
 If `CHmiApplicationManager` cannot be resolved at runtime, `menu` and any `cic_home` binding stay stock CIC so you cannot be stranded without a CIC Main Menu button.
 
+While a call rings, `mfl_tel` or `mfl_voice` set to `call` or `call_only` accepts it with a short press and declines it
+when held for 1.5 s. The iDrive keys (`menu` to `nav`) can only accept it.
+
+On HmiMain B1003-500-0947B (Build 51) `menu`, `option`, `media`, `radio`, `tel` and `nav` cannot be remapped: these keys
+always do what the CIC does (`plugin.log` says `tui key hook disabled`). The knob and `back` are not affected.
+
 ## Dark mode
 
 **Apple CarPlay > Settings > Dark mode** sets when CarPlay is dark. The row shows the choice ("Dark mode: Never") and
@@ -120,7 +127,8 @@ touches; if it cannot be written, the mark stays on the choice before.
 - **At night**: by the car's own day / night signal, which the CIC's map follows when its colours are automatic. A car that does not send it gets "With lights on".
 - **Always**.
 
-"With lights on" and "At night" need the car's signals. The line under the choices shows what the car says now.
+"With lights on" and "At night" need the car's signals, which are only read on HmiMain B1107-501-1123B and 1123L. The
+line under the choices shows what the car says now. "Always" works on every build.
 
 ## Settings on the CIC (Settings button)
 
