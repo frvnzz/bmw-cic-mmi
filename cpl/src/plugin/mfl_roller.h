@@ -24,6 +24,7 @@ struct Roller {
     int dir; unsigned long step_ms;
     int step;                 /* the last message's direction, flick or not: 1 up, -1 down, 0 none (or another instance's) */
     int down; unsigned long down_ms;
+    int hold, sent;           /* this push: it has a held action to send (roller_push_arm); that is sent */
 };
 
 static int roller_owner(RollerOwner* o, const void* self, unsigned long now) {
@@ -49,12 +50,21 @@ static int roller_turn(Roller* r, const void* self, unsigned raw, unsigned long 
 static int roller_push(Roller* r, const void* self, int v, unsigned long now) {
     if (!roller_owner(&r->push, self, now)) return ROLLER_NONE;
     if (v == 1) {
-        if (!r->down) { r->down = 1; r->down_ms = now; }
+        if (!r->down) { r->down_ms = now; r->hold = r->sent = 0; r->down = 1; }
         return ROLLER_NONE;
     }
     if (v != 0 || !r->down) return ROLLER_NONE;
     r->down = 0;
+    if (r->sent) return ROLLER_NONE;                        /* its held action went while it was down */
     return now - r->down_ms < (unsigned long)ROLLER_PUSH_MS ? ROLLER_SHORT_PUSH : ROLLER_LONG_PUSH;
+}
+/* A push that began with this message (was_down: r->down before it) may send its held action while it is still down. */
+static void roller_push_arm(Roller* r, int was_down, int hold) { if (!was_down && r->down) r->hold = hold; }
+/* Until that action is due: ms, 0 due now, -1 none to come. */
+static long roller_push_left(const Roller* r, unsigned long now) {
+    if (!r->down || !r->hold || r->sent) return -1;
+    unsigned long d = now - r->down_ms;
+    return d >= (unsigned long)ROLLER_PUSH_MS ? 0 : (long)((unsigned long)ROLLER_PUSH_MS - d);
 }
 
 enum { ROLLER_GETTER_BYTES = 0x50 };

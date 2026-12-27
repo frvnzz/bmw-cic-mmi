@@ -11,9 +11,9 @@
 #   mfl_voice       Steering-wheel voice / PTT button
 #   mfl_tel         Steering-wheel telephone button
 #   mfl_wheel_press Steering-wheel scroll wheel, short push (F-series)
-#   mfl_wheel_hold  Steering-wheel scroll wheel, held 0.7 s or longer (F-series)
+#   mfl_wheel_hold  Steering-wheel scroll wheel, held for 0.7 s (F-series)
 #   mfl_mode        Steering-wheel MODE button, short press
-#   mfl_mode_hold   Steering-wheel MODE button, held 0.7 s or longer
+#   mfl_mode_hold   Steering-wheel MODE button, held for 0.7 s
 #                   (while CarPlay takes MODE it does not switch the source)
 #
 # TWO-WAY INPUTS (skip, knob, stock)
