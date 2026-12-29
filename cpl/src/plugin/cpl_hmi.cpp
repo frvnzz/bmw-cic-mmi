@@ -6997,9 +6997,10 @@ static char g_ph_mac[18];       /* the phone whose page is open */
 
 #define PHONE_TEXT_MAX (BT_PHONE_NAME + 64)   /* a name and the texts around it */
 static int phone_same(const char* a, const char* b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; }
+static volatile int g_cic_lang = 0;   /* the CIC's mmi.language number (cicplay_hmi_lang) */
 /* What a phone's name may have besides Latin, by the CIC's language (10 is Traditional Chinese, which has no column). */
 static int name_script() {
-    return g_lang == CPL_LANG_ZH || g_svs_cic_lang == 10 ? BT_NAME_CHINESE : g_lang == CPL_LANG_RU ? BT_NAME_CYRILLIC : BT_NAME_LATIN;
+    return g_lang == CPL_LANG_ZH || g_cic_lang == 10 ? BT_NAME_CHINESE : g_lang == CPL_LANG_RU ? BT_NAME_CYRILLIC : BT_NAME_LATIN;
 }
 static unsigned put_phone(char* t, unsigned n, const bt_phone& p) {
     unsigned k = (unsigned)bt_name_show(p.name, name_script(), t + n, BT_PHONE_NAME);
@@ -7341,6 +7342,7 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
 
 /* The CIC's mmi.language number. On a change the settings page and the newest status line go out again. */
 extern "C" void cicplay_hmi_lang(int cic_lang) {
+    g_cic_lang = cic_lang;
     int lang = cpl_lang_from_cic(cic_lang);
     if (lang == g_lang) return;
     g_lang = lang;
