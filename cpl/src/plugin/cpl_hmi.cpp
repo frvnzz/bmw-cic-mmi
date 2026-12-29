@@ -4835,10 +4835,10 @@ static void cc_install(void* self) {
     if (rc == CC_SCAN_OK) { g_cc_vptr = vt + 8; g_cc_dir = dir; }
     clog_val("CIC messages: CarPlay comes back after one that closed it (0 yes, else not in this HmiMain)", rc);
 }
-/* The number of the message on screen, 0 none. HMI thread. */
+/* The number of the message on screen, 0 none, -1 HmiMain has not created the controller yet. HMI thread. */
 static int cc_number() {
     unsigned long c = cc_controller(cc_rd32, g_cc_dir, g_cc_vptr);
-    return c ? (int)cc_rd16(c + CC_NUMBER_OFFSET) : 0;
+    return c ? (int)cc_rd16(c + CC_NUMBER_OFFSET) : -1;
 }
 static int cc_busy() { return g_cc.st != CC_IDLE; }
 static void cc_tick(void* app, long now) {
@@ -4846,13 +4846,13 @@ static void cc_tick(void* app, long now) {
     if (g_live_disp && g_live_user && !g_cam && !cc_busy()) g_cc.home = tui_active_app();
     if (g_cc_left) { g_cc_left = 0; g_cc.st = CC_ASK; g_cc.left = now; }
     if (!cc_busy()) return;
-    CcNow n;
-    n.number = cc_number(); n.app = tui_active_app(); n.user = g_live_user; n.page = g_page_shown;
+    CcNow n; int number = cc_number();
+    n.number = number > 0 ? number : 0; n.app = tui_active_app(); n.user = g_live_user; n.page = g_page_shown;
     n.gone = !g_cp_polling || src_away() || clamp_off_now(); n.view = g_cam || cam_view();
     int r = cc_step(&g_cc, &n, now);
     if (r == CC_NOTHING) return;
     if (r == CC_SEEN) { clog_val("CIC message on screen, number", n.number); clog_val("  active application", n.app); clog_val("  page 410 shown", n.page); }
-    else if (r == CC_NONE) clog_val("CarPlay left without a CIC message, active application", n.app);
+    else if (r == CC_NONE) { clog_val("CarPlay left without a CIC message (0; -1 their controller not created yet)", number); clog_val("  active application", n.app); }
     else if (r == CC_CLOSED) clog_val("CIC message gone, active application", n.app);
     else if (r == CC_BACK) clog("CIC message: CarPlay is back without us");
     else if (r == CC_LONG) clog("CIC message still there after 5 min: CarPlay stays off");

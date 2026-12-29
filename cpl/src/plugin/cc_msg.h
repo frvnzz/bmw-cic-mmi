@@ -10,7 +10,7 @@
  * No addresses per build: the symbols are exported, and the code that uses these two layouts must be exactly the one
  * that was read (the same in B1107-501-1123B / 1123O / 1123S and B1203-490-1203A). Anything else: not used.
  *
- * Plain C for gcc 3.3.5 C++ (SH4) and host tests. */
+ * For gcc 3.3.5 C++ (SH4) and host tests. */
 
 typedef unsigned (*CcRead16)(unsigned long va);
 typedef unsigned long (*CcRead32)(unsigned long va);
