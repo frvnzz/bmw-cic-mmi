@@ -1195,6 +1195,7 @@ static CamBuild kCamBuilds[] = {
     {"B1107-501-1123C (F-series Japan)", 0x092e0668UL, 0x091e0894UL, 0x08aeccd0UL, 0x4f222fe6UL, 0x88015041UL, 0x08aeee84UL, 0x08aebe08UL, 0},
     {"B1203-490-1215A (F-series China)", 0x092f5b34UL, 0x091f4ffcUL, 0x08af931cUL, 0x4f222fe6UL, 0x88015041UL, 0x08afb4d0UL, 0x08af8454UL, 0},
     {"L5 B1107-501-1121A (Rolls-Royce)", 0x092ddbc8UL, 0x091ddee0UL, 0x08ae61f4UL, 0x4f222fe6UL, 0x88015041UL, 0x08ae83a8UL, 0x08ae532cUL, 0},
+    {"L5 B1107-501-1123B (Rolls-Royce China)", 0x092ddc08UL, 0x091ddf20UL, 0x08ae6218UL, 0x4f222fe6UL, 0x88015041UL, 0x08ae83ccUL, 0x08ae5350UL, 0},
     {"L5 B1203-490-1207A (Rolls-Royce China)", 0x092f28e4UL, 0x091f2164UL, 0x08af2d48UL, 0x4f222fe6UL, 0x88015041UL, 0x08af4efcUL, 0x08af1e80UL, 0},
     {"B1103-500-1048A (E9x LCI, C16A)", 0x0929c044UL, 0x091a1790UL, 0x08ac8d24UL, 0x4f222fe6UL, 0x88015041UL, 0x08acaed8UL, 0x08ac7e5cUL, 0},
     {"B1009-500-1023BJ (Build 106)", 0x08ffc020UL, 0x08f1a244UL, 0x08a06e84UL, 0x4f222fe6UL, 0x88015041UL, 0x08a09038UL, 0x08a05fbcUL, 1},
@@ -5217,6 +5218,7 @@ static const TuiVideoBuild kTuiVideoBuilds[] = {
     {"B1107-501-1123C (F-series Japan)", 0x091e2fe8UL, 34, 0x089dc7fcUL, 0xff77cce0UL, 0x089dc80cUL, 0x2f962f86UL},
     {"B1203-490-1215A (F-series China)", 0x091f7750UL, 34, 0x089e82a8UL, 0xff7735d8UL, 0x089e82b8UL, 0x2f962f86UL},
     {"L5 B1107-501-1121A (Rolls-Royce)", 0x091e0634UL, 34, 0x089db9d8UL, 0xff77e8e0UL, 0x089db9e8UL, 0x2f962f86UL},
+    {"L5 B1107-501-1123B (Rolls-Royce China)", 0x091e0674UL, 34, 0x089db9fcUL, 0xff77e8c4UL, 0x089dba0cUL, 0x2f962f86UL},
     {"L5 B1203-490-1207A (Rolls-Royce China)", 0x091f48b8UL, 34, 0x089e7af0UL, 0xff775ff8UL, 0x089e7b00UL, 0x2f962f86UL},
     {"B1103-500-1048A (E9x LCI, C16A)", 0x091a3ea4UL, 34, 0x089c78d0UL, 0xff7ab860UL, 0x089c78e0UL, 0x2f962f86UL},
     {"B1009-500-1023BJ (Build 106)", 0x08f1c694UL, 26, 0x08917b14UL, 0xff996d5cUL, 0x08917b24UL, 0x2f962f86UL},
@@ -5328,6 +5330,11 @@ static GpsRawBuild kGpsRawBuilds[] = {
      0x09215a4cUL, 0x08c0d7f4UL, 0x2f962f86UL, 0x2fe62fc6UL,
      0x09216024UL, 0x08c0aec8UL, 0x2f962f86UL, 0x2fe62fc6UL,
      0x08c09fb0UL},
+    /* HmiMain CIC_L5 B1107-501-1123B Build 13 (Rolls-Royce China): handlers equal 1123S's but for literals */
+    {"L5 B1107-501-1123B (Rolls-Royce China)",
+     0x09215a8cUL, 0x08c0d818UL, 0x2f962f86UL, 0x2fe62fc6UL,
+     0x09216064UL, 0x08c0aeecUL, 0x2f962f86UL, 0x2fe62fc6UL,
+     0x08c09fd4UL},
     /* HmiMain SWFL 00000813 (CIC_L5 B1203-490-1207A Build 77, Rolls-Royce China): handlers equal 9283417A's but for literals */
     {"L5 B1203-490-1207A (Rolls-Royce China)",
      0x09229f2cUL, 0x08c1a348UL, 0x2f962f86UL, 0x2fe62fc6UL,
