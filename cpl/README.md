@@ -188,6 +188,11 @@ fills the whole screen. Off by default.
 To turn it on, tick **CIC messages** in CarPlay's [Settings](#settings-on-the-cic-settings-button), or put an empty file
 `popups.on` in `CPLSET/` on the stick before installing.
 
+Some messages (the key warning, for example) close CarPlay's page and leave the CIC's own screen behind. CarPlay comes back
+by itself once such a message is gone, with or without this setting, unless you went elsewhere in the meantime. This needs
+an HmiMain the plugin knows the messages of (B1107 and B1203 so far): `plugin.log` says `CIC messages: CarPlay comes back
+after one that closed it` with 0 there.
+
 ## Languages
 
 The CarPlay page follows the language set on the CIC: the button labels, the settings page with its title and the
