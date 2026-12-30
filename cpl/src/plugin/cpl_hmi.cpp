@@ -2159,7 +2159,7 @@ static int g_svs_looked = 0;   /* g_svs_b is set, or stays 0 */
 static const SvsBuild* svs_build() {
     if (!g_svs_looked && g_iba_profile) {
         const SvsBuild* b = 0;
-        int asn = cic_asn_program(CIC_PROGRAM_DIR);
+        int asn = cic_asn_env() || cic_asn_program(CIC_PROGRAM_DIR);
         for (unsigned i = 0; asn && i < sizeof kSvsBuilds / sizeof kSvsBuilds[0]; ++i)
             if (str_eq(kSvsBuilds[i].profile, g_iba_profile->name)) b = &kSvsBuilds[i];
         if (asn && !b) clog("svs: this HmiMain build has no row, a missing speech language stays missing");
