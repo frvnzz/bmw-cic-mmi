@@ -2606,7 +2606,7 @@ struct NativeBackend {
             g_live_disp = 1; g_live_disp_ms = mono_ms();
             src_away_clear();
             clog("display ON");
-            cam_event(app, EVENT_OPEN_CP);
+            if (g_live_user) cam_event(app, EVENT_OPEN_CP);   /* else gone again meanwhile: the poll thread hides it */
         } else if ((g_live_disp || hidden_page_open()) && (str_eq(s, CPL_MSG_PLAYER_STOPPED) || str_eq(s, CPL_MSG_PLAYER_ERROR) || str_eq(s, CPL_MSG_PLAYER_STOPPING))) {
             clog(g_live_disp ? "display OFF" : "display OFF, hidden: its page was open again");
             g_live_disp = 0;
@@ -2767,7 +2767,7 @@ static void bg_tick(void* app, NativeBackend& b, long now) {
         g_show_pending = 0; g_auto_player.stop(b, now); return;
     }
     if (!g_disp_hidden) g_show_pending = 0;
-    else if (g_show_pending && disp_show(app, now)) g_show_pending = 0;
+    else if (g_show_pending && g_live_user && disp_show(app, now)) g_show_pending = 0;
 }
 /* HMI thread: a 0x80 in the connection table that is not ours released (its answer is nobody's). 0 if not sent. */
 static int ent_release_foreign(const char* why) {
