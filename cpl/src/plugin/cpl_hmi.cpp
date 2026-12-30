@@ -1759,6 +1759,7 @@ static int l1_auto(int ev) {
     }
     if (!g_iba_layer || g_disp_hidden || *(volatile unsigned long*)iba_a(0x091fda28UL) != 0) { g_leave_pic = 0; return 0; }
     if (leave_hold()) return 1;
+    if (!g_live_disp && !g_live_user) return 0;   /* the stop has begun: user_left() looks at a running display only */
     return !(user_left() || (g_cam_b && (g_cam || (g_cam_left && !g_live_user))));
 }
 static int rgb_show() {
