@@ -93,10 +93,10 @@ ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Conne
 
 ### Why does wireless stay at "Connecting" after pairing?
 
-While the CIC connects, look in the iPhone's Settings > Wi-Fi for the dongle's network (`BMW`, or the name in
-`CPLSET/name.txt`). If it is not there, first check that Wi-Fi is on and airplane mode is off. Some iPhones do not see
-the channel it uses: put a file `wifichannel.txt` with `149` in `CPLSET/` on the stick and install again. See
-[Wireless](cpl/README.md#wireless).
+The iPhone shows "Connecting" when it has paired but does not get onto the dongle's Wi-Fi. While the CIC connects, look
+in the iPhone's Settings > Wi-Fi for the dongle's network (`BMW`, or the name in `CPLSET/name.txt`). If it is not there,
+first check that Wi-Fi is on and airplane mode is off. Some iPhones do not see the channel it uses: put a file
+`wifichannel.txt` with `149` in `CPLSET/` on the stick and install again. See [Wireless](cpl/README.md#wireless).
 
 ### Why does the phone charge but wired CarPlay never start?
 
