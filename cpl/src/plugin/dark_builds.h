@@ -211,6 +211,21 @@ static const DarkCode kDarkCodeL5_1121A[] = {
     {0x08d14074UL, 0xa6, 0xe98ef3e2u},    /* message / stream: send */
     {0x0820c380UL, 0x14, 0xed2848d2u},    /* message: end */
 };
+/* CIC_L5 B1107-501-1123B Build 13 - Rev:58870(+LC) */
+static const DarkCode kDarkCodeL5_1123B[] = {
+    {0x08cc0068UL, 0x3a, 0x983eb645u},    /* proxy getter */
+    {0x08cc1554UL, 0x78, 0x163c6e6cu},    /* beam: its own Get (mode 0) / the u16 writer (1, 2) */
+    {0x08cc15ecUL, 0xc2, 0xa56a334bu},    /* beam handler (vtable word 8) */
+    {0x08d13aacUL, 0x12, 0xbfdf614bu},    /* valid getter */
+    {0x08d13e30UL, 0x128, 0xed471da6u},   /* tell me of changes (vtable word 15) */
+    {0x08cc89a4UL, 0x82, 0x77f3c29cu},    /* day handler (vtable word 8) */
+    {0x08d13948UL, 0x16, 0x6c3f4727u},    /* add a function to a proxy */
+    {0x08d12ce0UL, 0x56, 0x7cdc3760u},    /* its vtable word 5 */
+    {0x08d1850cUL, 0x2a, 0x8bc69e75u},    /* message: make */
+    {0x08d13fb0UL, 0xc2, 0xa4112d55u},    /* message: address / stream: open */
+    {0x08d14098UL, 0xa6, 0xe98ef3e2u},    /* message / stream: send */
+    {0x0820c380UL, 0x14, 0xed2848d2u},    /* message: end */
+};
 /* B1203-490-1207A Build 77 - Rev:72932 */
 static const DarkCode kDarkCodeL5_1207A[] = {
     {0x08cccaf0UL, 0x3a, 0x983eb645u},    /* proxy getter */
@@ -418,6 +433,7 @@ static DarkBuild kDarkBuilds[] = {
     {"B1107-501-1123C (F-series Japan)", kDarkCode1123C, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"B1203-490-1215A (F-series China)", kDarkCode1215A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1107-501-1121A (Rolls-Royce)", kDarkCodeL5_1121A, 3564, 12812, 128, 124, 88, 2, 52, 0},
+    {"L5 B1107-501-1123B (Rolls-Royce China)", kDarkCodeL5_1123B, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1203-490-1207A (Rolls-Royce China)", kDarkCodeL5_1207A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"B1009-500-1023BJ (Build 106)", kDarkCode1023BJ, 3564, 12244, 128, 124, 88, 2, 52, 1},
     {"B1009-500-1023C (Build 107)", kDarkCode1023C, 3564, 12244, 128, 124, 88, 2, 52, 1},
