@@ -96,13 +96,15 @@ static unsigned long cc_controller(CcRead32 rd4, unsigned long directory, unsign
 
 /* ---- back to CarPlay after a message that closed page 410 ----
  * Watched from the moment CarPlay lost the screen without the user leaving it (cc_left). A message is on screen then: wait
- * until it is gone, and if HmiMain is still in the application CarPlay was in and has not shown page 410 itself, open it. */
+ * until it is gone, and if HmiMain is still in the application CarPlay was in and has not shown page 410 itself, open it.
+ * Another application meanwhile (MENU) ends it, also when the user is back in the first one before the message goes. */
 enum { CC_IDLE = 0, CC_ASK = 1 /* left just now: is it a message? */, CC_UP = 2 /* on screen */, CC_SETTLE = 3 /* just gone */ };
 enum { CC_NOTHING = 0, CC_SEEN, CC_NONE, CC_CLOSED, CC_OPEN, CC_BACK, CC_AWAY, CC_LONG };
 #define CC_ASK_MS    1500L     /* the number is there before the page goes; some ticks come late */
 #define CC_SETTLE_MS 750L      /* HmiMain gives the focus back itself after messages that left the page open */
 #define CC_MAX_MS    300000L
-struct CcWatch { int st, home; long left, since; };
+#define CC_OTHER_MS  1000L     /* a view changes the application too, and its own signs can come a moment later */
+struct CcWatch { int st, home; long left, since, other; /* since when another application is active, 0 none */ };
 struct CcNow {
     int number;                /* of the message on screen, 0 none */
     int app;                   /* HmiMain's active application, -1 not known */
@@ -116,6 +118,9 @@ static int cc_step(CcWatch* w, const CcNow* s, long now) {
     if (s->gone) { w->st = CC_IDLE; return CC_AWAY; }
     if (s->user) { w->st = CC_IDLE; return CC_BACK; }
     if (now - w->left > CC_MAX_MS) { w->st = CC_IDLE; return CC_LONG; }
+    if (w->st == CC_ASK || s->view || s->app < 0 || s->app == w->home) w->other = 0;
+    else if (!w->other) w->other = now ? now : 1;
+    else if (now - w->other >= CC_OTHER_MS) { w->st = CC_IDLE; return CC_AWAY; }
     if (s->number) {
         int first = w->st == CC_ASK;
         w->st = CC_UP;

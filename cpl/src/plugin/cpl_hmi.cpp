@@ -5219,9 +5219,9 @@ static void cc_tick(void* app, long now) {
     if (!cc_busy()) return;
     CcNow n; int number = cc_number();
     n.number = number > 0 ? number : 0; n.app = tui_active_app(); n.user = g_live_user; n.page = g_page_shown;
-    n.gone = !g_cp_polling || src_away() || clamp_off_now(); n.view = g_cam || cam_view();
-    int r = cc_step(&g_cc, &n, now);
-    if (r == CC_NOTHING) return;
+    n.gone = !g_cp_polling || g_bye || src_away() || clamp_off_now(); n.view = g_cam || cam_view();
+    int seen = g_cc.st != CC_ASK, r = cc_step(&g_cc, &n, now);
+    if (r == CC_NOTHING || (!seen && (r == CC_BACK || r == CC_AWAY))) return;   /* no message was seen: nothing to say */
     if (r == CC_SEEN) { clog_val("CIC message on screen, number", n.number); clog_val("  active application", n.app); clog_val("  page 410 shown", n.page); }
     else if (r == CC_NONE) { clog_val("CarPlay left without a CIC message (0; -1 their controller not created yet)", number); clog_val("  active application", n.app); }
     else if (r == CC_CLOSED) clog_val("CIC message gone, active application", n.app);
