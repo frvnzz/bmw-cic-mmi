@@ -2808,7 +2808,7 @@ static int ent_clear(void* app, long now) {
  * display runs or closes, a voice request is on its way (the start waits for it too), or another cicaalive (Android
  * Auto) runs. */
 static void display_prep(void* app) {
-    if (!g_cp_polling || g_bye || !g_live_user || g_auto_player.active() || close_left() || g_aux <= 0 || voice_blocks_begin()) {
+    if (!g_cp_polling || g_bye || !g_live_user || g_auto_player.active() || close_left() || !g_aux || voice_blocks_begin()) {
         clog("display prep: skipped (no session, Disconnect pressed, user away, a display running or closing, auxsrc not done, or a voice request)");
         return;
     }
@@ -2816,7 +2816,7 @@ static void display_prep(void* app) {
     int ok = iba_check(app);
     hsct_subscribe(1);
     int listed = ok ? ent_listed() : -1;
-    if (listed == 1) ent_release_foreign("0x80 listed at the display prep");
+    if (listed == 1 && g_aux > 0) ent_release_foreign("0x80 listed at the display prep");   /* auxsrc failed: the start is refused, the table is all it needs */
     clog_val("display prep: firmware check and listeners ok", ok);
     clog_val("display prep: 0x80 listed (1 released now, 0 not, -1 table not readable)", listed);
 }
