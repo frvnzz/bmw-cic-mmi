@@ -186,7 +186,7 @@ the CIC only; the installer never touches it.
 ## CIC messages over CarPlay
 
 Shows the CIC's own popups (Check Control messages, "Ignition switched on!", an incoming call) over CarPlay, which then
-fills the whole screen. Off by default.
+fills the whole screen. The CIC's split screen closes while CarPlay is shown and comes back afterwards. Off by default.
 
 To turn it on, tick **CIC messages** in CarPlay's [Settings](#settings-on-the-cic-settings-button), or put an empty file
 `popups.on` in `CPLSET/` on the stick before installing.
