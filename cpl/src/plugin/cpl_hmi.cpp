@@ -2159,7 +2159,7 @@ static int g_svs_looked = 0;   /* g_svs_b is set, or stays 0 */
 static const SvsBuild* svs_build() {
     if (!g_svs_looked && g_iba_profile) {
         const SvsBuild* b = 0;
-        int asn = cic_asn_program(CIC_PROGRAM_DIR);
+        int asn = cic_asn_env() || cic_asn_program(CIC_PROGRAM_DIR);
         for (unsigned i = 0; asn && i < sizeof kSvsBuilds / sizeof kSvsBuilds[0]; ++i)
             if (str_eq(kSvsBuilds[i].profile, g_iba_profile->name)) b = &kSvsBuilds[i];
         if (asn && !b) clog("svs: this HmiMain build has no row, a missing speech language stays missing");
@@ -3191,6 +3191,10 @@ static void ao_done(int shown, int cut) {
     clog_val(shown ? "auto start ok" : "auto start without picture, in a row", g_ao_fails);
 }
 
+/* Connect in a running session (do_connect, HMI thread): the poll thread asks for the display start again, after its DSP
+ * checks (dsp_gate), also after a start that was refused or failed, or that waited for a close which left the DSP stuck
+ * (live_exit_seen). */
+static volatile int g_live_again = 0;
 /* Patched DSP image linked once per boot (RAM link; a CIC reboot restores stock).
  * CarPlay's own dspload and image in /mnt/hbdebug/cpl: "linked" only checks, "on" links and reboots the DSP, "force"
  * links again and reboots it once when it is stuck (g_dsp_stale), "off" takes the link away and reboots it to BMW's
@@ -3206,6 +3210,10 @@ static void live_exit_seen(int st) {
     if (st != (CPL_LIVE_EXIT_DSP_STUCK << 8)) return;   /* exited with it (a wait status, as dspload's below) */
     dsp_set_stale(1);
     clog("cpl.dsp.stuck: cicaalive left the DSP stuck (cicaalive.log has why): the next session reboots it");
+    if (g_v.begin_wait) {   /* a display start that waits for this close: asked for again, after the reboot (dsp_gate) */
+        g_v.begin_wait = 0; g_live_again = 1;
+        clog("the waiting display start is asked for again after the DSP's reboot");
+    }
 }
 static int g_dspload_pid = 0;      /* a dspload that had not ended in 20 s: waited for, never a second one beside it */
 static long g_dspload_ms = 0;      /* mono_ms() at its spawn */
@@ -3665,9 +3673,6 @@ static void poll_wait(int starting) {
         if (g_aux) return;
     }
 }
-/* Connect in a running session (do_connect, HMI thread): the poll thread asks for the display start again, after its DSP
- * checks (dsp_gate), also after a start that was refused or failed. */
-static volatile int g_live_again = 0;
 static void* cp_poll_thread(void*) {
     void* app = g_app;
     char st[96];
@@ -5239,7 +5244,9 @@ static const int kFsSame[2][FS_SLOTS][2] = {{{23, 29}, {23, 29}, {23, 29}, {30, 
                                             {{116, 120}, {116, 120}, {116, 120}, {100, 102}, {71, 73}}};   /* the base's too */
 static const char* const kFsName[FS_SLOTS] = {"layout", "free", "load", "alpha", "paint"};
 struct FsState { int on; int looked; int no_panels; unsigned long* vt; long top2; unsigned long orig[2][FS_SLOTS];
-                 unsigned long base[FS_SLOTS]; int calls[FS_SLOTS]; unsigned long bmp_vptr; void* hidden; int pic_logs; };
+                 unsigned long base[FS_SLOTS]; int calls[FS_SLOTS]; unsigned long bmp_vptr; void* hidden; int pic_logs;
+                 int keys_off;     /* full screen was left: page 410 may have no keys (fs_keys_back) */
+                 void* no_split; int split_told; };   /* the page fs_no_split changed */
 static FsState g_fs;
 typedef void (*ParcelFromBool)(void*, bool);
 typedef void (*ParcelDtor)(void*);
@@ -5407,14 +5414,20 @@ static void fs_unhook() {
             if (g_fs.vt[kFsSlot[part][i]] == kFsHook[part][i]) g_fs.vt[kFsSlot[part][i]] = g_fs.orig[part][i];
     g_fs.vt = 0;
 }
-static void fs_request(int on) {
-    if (!g_app) return;
-    if (on) g_fs.on = 1;
+static void fs_send(int on) {
     unsigned long parcel[16];   /* bmw::Parcel is 20 bytes */
     g_fs_parcel(parcel, on != 0);
     g_fs_set(g_app, FS_PAGE, TUI_PROP_FULLSCREEN, parcel);
     g_fs_parcel_dtor(parcel);
+}
+static int page_prop_first();
+static void fs_request(int on) {
+    if (!g_app) return;
+    if (on) g_fs.on = 1;
+    if (on && page_prop_first()) fs_send(0);
+    fs_send(on);
     g_fs.on = on;
+    if (!on) g_fs.keys_off = 1;
     if (!on && g_fs.hidden) { fs_pictures_alpha(g_fs.hidden, 255); g_fs.hidden = 0; }
     clog_val("popups.on: TERMINALUI_FULLSCREEN asked for, value", on);
 }
@@ -5430,6 +5443,114 @@ static void fs_visible(int vis) {
  * when the ignition comes on again, its visible event finds no session yet and none follows, so CarPlay stayed in the
  * page's frame until the page was left (seen on B1107-501-1123L). */
 static void fs_shown() { if (g_fs_vis == 1) fs_visible(1); }
+/* The page's keys come from one component of it, the terminal, in full screen or not. HmiMain enables it when it makes
+ * the page and disables it each time full screen is left; only full screen enables it again. So with popups.on switched
+ * off after a session with it, no key reached page 410 (knob, BACK, MENU...) until the CIC restarted (seen on
+ * B1009-500-1019C; B1107 and B1003 disable it in the same way). HMI thread, from tuiv_hook, before page 410 is shown:
+ * the terminal is enabled and focused again. user is part of the page's state: +4 the video service (view), +8 the
+ * page's container, +12 the terminal; the page's id is 0x80 before it. Vtable offsets: +0x38 enable, +0x3c enabled,
+ * +0x104 focus a child, +0x10c the focused child; the first two are the same methods in both classes. */
+enum { FS_USER_ID = -0x80, FS_VT_ENABLE = 0x38 / 4, FS_VT_ENABLED = 0x3c / 4, FS_VT_FOCUS = 0x104 / 4, FS_VT_FOCUSED = 0x10c / 4 };
+typedef void (*CompSetIntFn)(void*, int);
+typedef int (*CompGetIntFn)(void*);
+typedef void (*CompSetPtrFn)(void*, void*);
+typedef void* (*CompGetPtrFn)(void*);
+static void fs_keys_back(void* view, void* user) {
+    if (!g_fs.keys_off || g_fs.on || !user) return;
+    if (*(const unsigned long*)((const char*)user + FS_USER_ID) != FS_PAGE) return;   /* another terminalUI page */
+    if (g_cp_polling && popups_on()) return;   /* full screen is asked for next, and enables it */
+    void** u = (void**)user;
+    void* page = u[2]; void* term = u[3];
+    const unsigned long* pv = page ? *(const unsigned long**)page : 0;
+    const unsigned long* tv = term ? *(const unsigned long**)term : 0;
+    if (u[1] != view || !pv || !tv || !tui_code_ptr((unsigned long)pv) || !tui_code_ptr((unsigned long)tv) ||
+        pv[FS_VT_ENABLE] != tv[FS_VT_ENABLE] || pv[FS_VT_ENABLED] != tv[FS_VT_ENABLED] || !tui_code_ptr(tv[FS_VT_ENABLE]) ||
+        !tui_code_ptr(tv[FS_VT_ENABLED]) || !tui_code_ptr(pv[FS_VT_FOCUS]) || !tui_code_ptr(pv[FS_VT_FOCUSED])) {
+        g_fs.keys_off = 0;
+        clog("[cpl.popups.keys] page 410 is not as expected: its keys may stay off after full screen until the CIC restarts");
+        return;
+    }
+    if (((CompGetIntFn)tv[FS_VT_ENABLED])(term)) return;   /* not disabled (yet): looked at again when the page is next shown */
+    ((CompSetIntFn)tv[FS_VT_ENABLE])(term, 1);
+    if (((CompGetPtrFn)pv[FS_VT_FOCUSED])(page) != term) ((CompSetPtrFn)pv[FS_VT_FOCUS])(page, term);
+    g_fs.keys_off = 0;
+    clog_val("popups.on: page 410's keys on again after full screen, enabled", ((CompGetIntFn)tv[FS_VT_ENABLED])(term));
+}
+/* Where HmiMain keeps a container's table layout: its type, whose bit 1 forbids the split screen while the container is
+ * shown, then the first and the last column (the last one follows the first). */
+struct TableLayoutAt { unsigned short type, begin; };
+static TableLayoutAt tuiv_table_at();
+/* With popups.on HmiMain's menu layer stays over CarPlay, and the split screen is drawn in it. Page 410 forbids the split
+ * screen (property 26, "2,0,8", in CPPlugin.xml), but not every HmiMain takes that property for a terminalUI page:
+ * B1009-500-1019C drops it, so BMW's entertainment details stayed over CarPlay. Here the bit is set in the page itself,
+ * where the property would put it. HmiMain then closes the split screen while the page is shown and brings it back
+ * afterwards; the driver's own choice is kept. With popups.on switched off the bit is taken back.
+ * HMI thread, from tuiv_hook, before page 410 is shown; user as for fs_keys_back. */
+enum { TABLE_NO_SPLIT = 2, TABLE_TYPE_MAX = 7, TABLE_COLUMNS = 8 };
+static void fs_table_set(char* page, TableLayoutAt at, int want) {
+    void* self = dlopen(0, 2);
+    const unsigned long* vt = self ? (const unsigned long*)dlsym(self, "_ZTV13CHmiContainer") : 0;
+    int ok = page && at.type && vt && *(const unsigned long**)page == vt + 2;   /* objects point 8 in */
+    unsigned long* type = ok ? (unsigned long*)(page + at.type) : 0;
+    const unsigned long* col = ok ? (const unsigned long*)(page + at.begin) : 0;
+    if (!ok || *type > TABLE_TYPE_MAX || col[0] >= col[1] || col[1] > TABLE_COLUMNS) {
+        g_fs.no_split = 0;
+        if (!g_fs.split_told++) clog("[cpl.popups.split] page 410 is not as expected: the CIC's split screen may stay over CarPlay");
+        return;
+    }
+    if (want && !(*type & TABLE_NO_SPLIT)) {
+        *type |= TABLE_NO_SPLIT; g_fs.no_split = page;
+        clog_val("popups.on: page 410 now forbids the split screen, table type", (int)*type);
+    } else if (!want) {
+        *type &= ~(unsigned long)TABLE_NO_SPLIT; g_fs.no_split = 0;
+        clog_val("popups.on is off: page 410 allows the split screen again, table type", (int)*type);
+    }
+}
+static void fs_no_split(void* view, void* user) {
+    if (!user || *(const unsigned long*)((const char*)user + FS_USER_ID) != FS_PAGE) return;
+    void** u = (void**)user;
+    int want = popups_on();
+    if (!want && (!g_fs.no_split || g_fs.no_split != u[2])) return;   /* nothing of ours in it */
+    fs_table_set(u[1] == view ? (char*)u[2] : 0, tuiv_table_at(), want);
+}
+/* B1003 and B0909 drop property 26 as well, but have no TUI service, so no tuiv_hook. There the page's own class takes
+ * its properties, and full screen (13), which the plugin asks for, arrives in this slot of its vtable on the HMI thread.
+ * The page is already shown then, and has gone to the full screen layout by itself, so asking for that layout again
+ * makes HmiMain lay nothing out: the first time full screen is left and asked for again (page_prop_first). Not taken
+ * back when popups.on is switched off: the page then forbids the split screen until the CIC restarts, as on the builds
+ * that take property 26. The keys need no fs_keys_back: these pages enable them each time they are shown.
+ * state: the page's id is at +12, its container at box. */
+struct PagePropBuild { const char* profile; unsigned long vtable, word, fn, fn_sig; unsigned short box; TableLayoutAt at; };
+static const PagePropBuild kPagePropBuilds[] = {
+    {"B1003-500-0947B (Build 51)", 0x08d45790UL, 14, 0x08b26ea0UL, 0x2f962f86UL, 0x90, {0xec, 0xe4}},
+    {"B1003-500-0947D (Build 53)", 0x08d457b4UL, 14, 0x08b26ebcUL, 0x2f962f86UL, 0x90, {0xec, 0xe4}},
+    {"B0909-500-0920E (Build 84)", 0x08c8211cUL, 13, 0x08a8718cUL, 0x2f962f86UL, 0x84, {0x28c, 0x284}},
+};
+enum { PAGE_PROP_ID = 12 / 4 };
+static const PagePropBuild* g_pprop_b = 0;
+static unsigned long* g_pprop_slot = 0;
+typedef int (*PagePropFn)(void*, unsigned, void*, void*, void*);
+static int page_prop_hook(void* state, unsigned id, void* stream, void* a, void* b) {
+    if (id == TUI_PROP_FULLSCREEN && ((const unsigned long*)state)[PAGE_PROP_ID] == FS_PAGE && popups_on())
+        fs_table_set(*(char**)((char*)state + g_pprop_b->box), g_pprop_b->at, 1);
+    return ((PagePropFn)g_pprop_b->fn)(state, id, stream, a, b);
+}
+static int page_prop_first() { return g_pprop_slot && !g_fs.no_split && !g_fs.split_told; }
+static void page_prop_install(void* self) {
+    if (g_pprop_slot || !g_iba_profile) return;
+    const PagePropBuild* b = 0;
+    for (unsigned i = 0; i < sizeof kPagePropBuilds / sizeof kPagePropBuilds[0]; ++i)
+        if (str_eq(kPagePropBuilds[i].profile, g_iba_profile->name)) b = &kPagePropBuilds[i];
+    if (!b) return;
+    unsigned long* vt = self ? (unsigned long*)dlsym(self, "_ZTV19CAbstractTerminalUI") : 0;
+    int ok = (unsigned long)vt == b->vtable && vt[b->word] == b->fn && *(const unsigned long*)b->fn == b->fn_sig;
+    if (ok) { g_pprop_b = b; g_pprop_slot = vt + b->word; *g_pprop_slot = (unsigned long)&page_prop_hook; }   /* one aligned store */
+    clog_val("page 410's property hook installed", ok);
+}
+static void page_prop_restore() {
+    if (g_pprop_slot && *g_pprop_slot == (unsigned long)&page_prop_hook) *g_pprop_slot = g_pprop_b->fn;
+    g_pprop_slot = 0;
+}
 static int tui_key_hook(void* self, unsigned key, int pressed, int is_long, int* steps) {
     unsigned k = key & 0xffffu;
     int btn = cpl_button_from_tui_key(k);
@@ -5629,6 +5750,8 @@ static int tuiv_hold() {
 }
 typedef void (*TuiRequestFn)(void*, void*);
 static void tuiv_hook(void* view, void* user) {
+    fs_no_split(view, user);
+    fs_keys_back(view, user);
     if (tuiv_hold()) {
         if (g_logs) {
             char t[128]; unsigned n = put_str(t, 0, "TUI video: request from user ");
@@ -5653,6 +5776,12 @@ static void tuiv_install(void* self) {
              *(const unsigned long*)(b->thunk + 12) == b->thunk_lit && *(const unsigned long*)b->fn == b->fn_sig;
     if (ok) { g_tuiv_b = b; g_tuiv_slot = slot; *slot = (unsigned long)&tuiv_hook; }   /* one aligned store */
     clog_val("TUI video guard installed", ok ? 1 : slot ? (int)*slot : 0);
+}
+/* By line of HmiMain builds; every image is compared with it on a PC. {0, 0}: not known. */
+static TableLayoutAt tuiv_table_at() {
+    static const TableLayoutAt b1009 = {0xf8, 0xf0}, newer = {0xa0, 0xa4}, none = {0, 0};
+    if (!g_tuiv_b) return none;
+    return g_tuiv_b->word == 26 ? b1009 : newer;   /* the service's vtable tells the two lines apart */
 }
 static int tuiv_installed() { return g_tuiv_slot != 0; }
 static void tuiv_restore() {
@@ -6310,6 +6439,7 @@ static void keys_install() {
     roller_install(self);
     dark_install(self);
     tuiv_install(self);
+    page_prop_install(self);
     gps_install(self);
 }
 /* Only gives an entry back if it still holds our hook: what was there before (another plugin's hook, or HmiMain's). */
@@ -6331,6 +6461,7 @@ static void keys_restore() {
     tel_restore();
     tui_key_restore();
     tuiv_restore();
+    page_prop_restore();
     gps_restore();
 }
 
@@ -6997,7 +7128,7 @@ static char g_ph_mac[18];       /* the phone whose page is open */
 
 #define PHONE_TEXT_MAX (BT_PHONE_NAME + 64)   /* a name and the texts around it */
 static int phone_same(const char* a, const char* b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; }
-static volatile int g_cic_lang = 0;   /* the CIC's mmi.language number (cicplay_hmi_lang) */
+static int g_cic_lang = 0;   /* the CIC's mmi.language number (cicplay_hmi_lang) */
 /* What a phone's name may have besides Latin, by the CIC's language (10 is Traditional Chinese, which has no column). */
 static int name_script() {
     return g_lang == CPL_LANG_ZH || g_cic_lang == 10 ? BT_NAME_CHINESE : g_lang == CPL_LANG_RU ? BT_NAME_CYRILLIC : BT_NAME_LATIN;
