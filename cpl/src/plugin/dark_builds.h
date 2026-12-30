@@ -3,7 +3,7 @@
  * the two signals and their values sit. One row for every profile of kIbaProfiles (iba_profiles.h); a profile without one
  * gets Never / Always only.
  *
- * Every row but B1107-501-1123B's was read from its build's HmiMain, nothing copied from another build: the signals'
+ * Every row but the F10's B1107-501-1123B was read from its build's HmiMain, nothing copied from another build: the signals'
  * vtables (handlers: word 8, "tell me of changes": word 15, "add to a proxy": word 5); the proxy getter (the short function
  * that asks for proxy 5 and dynamic_casts it to CPxyVehicle); where the signals sit (CPxyVehicle's constructor, which also
  * adds function 551 at the beam's place and, on some car codings, 0xc31 at the day / night one); where the values sit (the
