@@ -114,9 +114,6 @@ If `CHmiApplicationManager` cannot be resolved at runtime, `menu` and any `cic_h
 While a call rings, `mfl_tel` or `mfl_voice` set to `call` or `call_only` accepts it with a short press and declines it
 when held for 1.5 s. The iDrive keys (`menu` to `nav`) can only accept it.
 
-On HmiMain B1003-500-0947B (Build 51) `menu`, `option`, `media`, `radio`, `tel` and `nav` cannot be remapped: these keys
-always do what the CIC does (`plugin.log` says `tui key hook disabled`). The knob and `back` are not affected.
-
 ## Dark mode
 
 **Apple CarPlay > Settings > Dark mode** sets when CarPlay is dark. The row shows the choice ("Dark mode: Never") and
