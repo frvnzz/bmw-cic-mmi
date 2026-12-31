@@ -65,6 +65,7 @@
 #define T_DUMPS_COUNT "%d file%s, %llu.%d MB" /* under the title; %s: T_S unless one */
 #define T_S "s"
 #define T_DUMPS_HINT "Left by BMW programs. The CIC does not need them." /* under the rows */
+#define T_DUMPS_HINT_ERR "The log copy failed, they may not be on the stick." /* there instead then */
 #define T_DELETE "Delete"
 #define T_DUMPS_WAIT "Logs are still being copied" /* and T_DUMPS_WAIT_NEXT: nothing deleted yet */
 #define T_DUMPS_WAIT_NEXT "Try again when the copy is done"

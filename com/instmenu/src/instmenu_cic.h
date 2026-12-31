@@ -585,20 +585,38 @@ static int im_pairing_clear(const im_cic_env *env, int *removed_out, const char 
 }
 
 /* ---- BMW's crash dumps ----
- * When one of BMW's programs crashes, the CIC writes <program>.core or <program>.<n>.core into /mnt/hbdebug/core and
- * never deletes them. On some cars they fill the partition, and CarPlay, whose folder is on it, cannot be installed.
- * Only regular *.core files directly in that folder count here: BMW's logs, core.counter and archive/ beside them stay. */
+ * When one of BMW's programs crashes, the CIC writes <program>.core or <program>.<n>.core into /mnt/hbdebug/core, and
+ * they pile up there. On some cars they fill the partition, and CarPlay, whose folder is on it, cannot be installed.
+ * Only regular *.core files directly in that folder count here: BMW's logs, core.counter and archive/ beside them stay.
+ * So does HmiMain.core while CarPlay's autostart.run is there: by it the next CIC start tells whether the last automatic
+ * start crashed HmiMain (cpl/src/plugin/cpl_auto_mark.h), and without it Auto-open would go on after a crash. */
 #define IM_DUMPS_ENTRIES 20000 /* a damaged file system may give names without end */
+#define IM_DUMPS_BAD 10        /* disk errors in a row: no use in trying the rest */
 
 typedef struct {
     int files;
     unsigned long long bytes;
 } im_dumps;
 
+/* The folder itself, not what a link there points to. */
+static DIR *im_dumps_open(const im_cic_env *env) {
+    struct stat st;
+    if (!env->core_dir || lstat(env->core_dir, &st) != 0) return 0;
+    if (!S_ISDIR(st.st_mode)) {
+        errno = ENOTDIR;
+        return 0;
+    }
+    return opendir(env->core_dir);
+}
+
+/* 1: a crash dump that may go, 0: something else, or gone already, -1: cannot be looked at (errno). */
 static int im_dump_there(const im_cic_env *env, const char *name, char *path, size_t n, struct stat *st) {
     size_t len = strlen(name);
-    return len > 5 && !strcmp(name + len - 5, ".core") &&
-           snprintf(path, n, "%s/%s", env->core_dir, name) < (int)n && lstat(path, st) == 0 && S_ISREG(st->st_mode);
+    if (len <= 5 || strcmp(name + len - 5, ".core")) return 0;
+    if (!strcmp(name, "HmiMain.core") && im_file_there(env->cpl_dir, "autostart.run")) return 0;
+    if (snprintf(path, n, "%s/%s", env->core_dir, name) >= (int)n) return 0;
+    if (lstat(path, st) != 0) return errno == ENOENT ? 0 : -1;
+    return S_ISREG(st->st_mode) ? 1 : 0;
 }
 
 /* How many and how big; first_only: stops at the first. No folder, or one that cannot be read: none. */
@@ -607,12 +625,12 @@ static void im_dumps_count(const im_cic_env *env, int first_only, im_dumps *d) {
     struct stat st;
     struct dirent *de;
     int i;
-    DIR *dir = env->core_dir ? opendir(env->core_dir) : 0;
+    DIR *dir = im_dumps_open(env);
     d->files = 0;
     d->bytes = 0;
     if (!dir) return;
     for (i = 0; i < IM_DUMPS_ENTRIES && (de = readdir(dir)); i++)
-        if (im_dump_there(env, de->d_name, path, sizeof path, &st)) {
+        if (im_dump_there(env, de->d_name, path, sizeof path, &st) > 0) {
             d->files++;
             d->bytes += (unsigned long long)st.st_size;
             if (first_only) break;
@@ -620,7 +638,6 @@ static void im_dumps_count(const im_cic_env *env, int first_only, im_dumps *d) {
     closedir(dir);
 }
 
-/* The disk itself refuses: no use in trying the other files. */
 static int im_disk_error(int err) {
 #ifdef EBADFSYS
     if (err == EBADFSYS) return 1;
@@ -629,47 +646,65 @@ static int im_disk_error(int err) {
 }
 
 /* Deletes them. step(ctx, removed) after each one: not 0 stops. *removed: how many went. 0 when none is left, or -1
- * with the error. The folder is read again until a pass removes nothing: readdir may miss names while files go. */
+ * with the error. One that cannot go does not keep the others, but IM_DUMPS_BAD disk errors in a row end it. The folder
+ * is read again until a pass removes nothing: readdir may miss names while files go. */
 static int im_dumps_delete(const im_cic_env *env, int (*step)(void *ctx, int removed), void *ctx, int *removed,
                            const char **err_code, const char **err_why) {
     char path[320];
     struct stat st;
     struct dirent *de;
     DIR *dir;
-    int i, before, left, end = 0;
+    int i, there, err, before, left, bad, end = 0;
 
     *removed = 0;
     *err_code = "instmenu.dumps.left";
     *err_why = T_DUMPS_LEFT;
     do {
         before = *removed;
-        left = 0;
-        if (!(dir = opendir(env->core_dir))) {
-            im_cic_log(env, "dumps: opendir %s failed errno %d", env->core_dir, errno);
+        left = bad = 0;
+        if (!(dir = im_dumps_open(env))) {
+            err = errno;
+            im_cic_log(env, "dumps: cannot open %s errno %d", env->core_dir, err);
+            if (im_disk_error(err)) {
+                *err_code = "instmenu.dumps.disk";
+                *err_why = T_DUMPS_DISK;
+            }
             return -1;
         }
-        for (i = 0; !end && i < IM_DUMPS_ENTRIES && (de = readdir(dir)); i++) {
-            if (!im_dump_there(env, de->d_name, path, sizeof path, &st)) continue;
-            if (unlink(path) == 0) {
-                ++*removed;
-                if (step(ctx, *removed)) {
-                    *err_code = "instmenu.dumps.stopped";
-                    *err_why = T_STOPPED;
-                    end = 1;
-                }
-            } else if (errno != ENOENT) {
-                int err = errno;
-                if (left++ < 5) im_cic_log(env, "dumps: unlink %s failed errno %d", path, err);
-                if (im_disk_error(err)) {
+        for (i = 0; !end && i < IM_DUMPS_ENTRIES; i++) {
+            errno = 0;
+            if (!(de = readdir(dir))) {
+                if (im_disk_error(errno)) { /* else the end of the folder */
+                    im_cic_log(env, "dumps: readdir failed errno %d", errno);
                     *err_code = "instmenu.dumps.disk";
                     *err_why = T_DUMPS_DISK;
                     end = 1;
                 }
+                break;
+            }
+            if (!(there = im_dump_there(env, de->d_name, path, sizeof path, &st))) continue;
+            if (there > 0 && unlink(path) == 0) {
+                ++*removed;
+                bad = 0;
+            } else {
+                err = errno;
+                if (err == ENOENT) continue;
+                if (left++ < 5) im_cic_log(env, "dumps: %s %s failed errno %d", there > 0 ? "unlink" : "lstat", path, err);
+                if (im_disk_error(err)) {
+                    *err_code = "instmenu.dumps.disk";
+                    *err_why = T_DUMPS_DISK;
+                    if (err == EROFS || ++bad == IM_DUMPS_BAD) end = 1;
+                }
+            }
+            if (step(ctx, *removed) && !end) {
+                *err_code = "instmenu.dumps.stopped";
+                *err_why = T_STOPPED;
+                end = 1;
             }
         }
         closedir(dir);
     } while (!end && *removed > before);
-    im_cic_log(env, "dumps: %d deleted%s", *removed, end || left ? ", not all" : "");
+    im_cic_log(env, "dumps: %d deleted, %d failed%s", *removed, left, end ? ", stopped" : "");
     if (end || left) return -1;
     *err_code = *err_why = "";
     return 0;

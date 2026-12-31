@@ -1176,13 +1176,15 @@ static int run_pairing_clear(knob_t *k, unsigned long *check0) {
 /* Delete crash dumps says how many there are and asks once more, Back first. */
 static int dumps_menu_build(const im_cic_env *env, item *it, screen *s) {
     im_dumps d;
+    int logs, logs_n;
     im_dumps_count(env, 0, &d);
     say("dumps: %d files, %llu bytes in %s", d.files, d.bytes, env->core_dir);
     it[0].label = T_BACK;   it[0].code = "back-dumps";
     it[1].label = T_DELETE; it[1].code = "deldumps";
     menu_screen(s, T_DUMPS, it, 2);
     snprintf(s->sub, sizeof s->sub, T_DUMPS_COUNT, d.files, d.files == 1 ? "" : T_S, d.bytes >> 20, (int)((d.bytes & 0xfffff) * 10 >> 20));
-    im_copy(s->line1, T_DUMPS_HINT, sizeof s->line1);
+    logs_read(&logs, &logs_n);
+    im_copy(s->line1, logs == LOGS_ERR ? T_DUMPS_HINT_ERR : T_DUMPS_HINT, sizeof s->line1);
     return 2;
 }
 
