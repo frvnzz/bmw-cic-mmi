@@ -93,8 +93,7 @@ Connect shows "Invalid Certificate" when they are missing or do not belong toget
 
 ### Which Wi-Fi adapter do I need for wireless?
 
-One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano. Other RTL8821CU adapters are only
-recognised with certain USB IDs, see [`cpl/README.md`](cpl/README.md#wireless). Other chips, including newer Wi-Fi 6
+One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano. Other chips, including newer Wi-Fi 6
 ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
 
 ### Why does the phone charge but wired CarPlay never start?
