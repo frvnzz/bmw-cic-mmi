@@ -472,6 +472,8 @@ cpl_install() {
         COK=1
         CNEW=
         CGONE=
+        CHAD=
+        [ -f "$CTARGET/CPPlugin.so" ] && CHAD=1
         # One level at a time: the CIC's mkdir -p walks up to /mnt, which fails there.
         [ -d "$PLUG" ] || mkdir "$PLUG" || COK=0
         [ "$COK" = 1 ] && { [ -d "$CTARGET" ] || mkdir "$CTARGET" || COK=0; }
@@ -489,22 +491,27 @@ cpl_install() {
                 cpl_size_kb "$CTARGET/CPPlugin.xml"
                 OLDKB=$((OLDKB + ${SZKB:-0}))
                 cpl_size_kb "/tmp/cpl_plugin.$S"
-                # Tight /mnt/EFS_RO NOR flash: the old file goes first, so we do not need 2x live space at once. Only
-                # when df shows that room is what is missing (less than twice the file: the flash needs some on top).
-                if [ ! -f "$CTARGET/CPPlugin.$S" ] || [ -z "$FREEKB" ] || [ -z "$SZKB" ] || [ "$FREEKB" -ge $((SZKB * 2)) ]; then
+                # Tight /mnt/EFS_RO NOR flash: the old file goes first, so we do not need 2x live space at once. Not when
+                # df shows room for it twice (the flash needs some on top): then something else is wrong. No df figure:
+                # try anyway.
+                if [ ! -f "$CTARGET/CPPlugin.$S" ] || [ "${FREEKB:-0}" -ge $((${SZKB:-1} * 2)) ]; then
                     echo "CPL_PLUGIN_COPY_FAILED CPPlugin.$S (needs ${SZKB:-?} KB, ${FREEKB:-?} KB free)"
-                elif [ $((FREEKB + OLDKB)) -lt "$SZKB" ]; then
+                elif [ -n "$FREEKB" ] && [ -n "$SZKB" ] && [ $((FREEKB + OLDKB)) -lt "$SZKB" ]; then
                     echo "CPL_PLUGIN_NO_SPACE CPPlugin.$S (needs $SZKB KB, $FREEKB KB free + $OLDKB KB of the old files; old files kept)"
                 else
                     echo "CPL_PLUGIN_LOW_SPACE_FALLBACK CPPlugin.$S"
                     # HmiMain loads what the manifest names, so it goes first and comes back last: a power cut in
                     # between leaves no plugin, never a cut-off one.
-                    rm -f "$CTARGET/CPPlugin.manifest" "$CTARGET/CPPlugin.xml"
-                    CGONE=1
-                    flush
-                    rm -f "$CTARGET/CPPlugin.$S"
-                    flush
-                    cp "/tmp/cpl_plugin.$S" "$NEW" && "$V" verify "$NEW" "/tmp/cpl_plugin.$S" && COK=1
+                    rm -f "$CTARGET/CPPlugin.manifest"
+                    if [ -f "$CTARGET/CPPlugin.manifest" ]; then
+                        echo "CPL_PLUGIN_REMOVE_FAILED CPPlugin.manifest"
+                    else
+                        CGONE=1
+                        flush
+                        rm -f "$CTARGET/CPPlugin.xml" "$CTARGET/CPPlugin.$S"
+                        flush
+                        cp "/tmp/cpl_plugin.$S" "$NEW" && "$V" verify "$NEW" "/tmp/cpl_plugin.$S" && COK=1
+                    fi
                 fi
             fi
             [ "$COK" = 1 ] || break
@@ -530,18 +537,28 @@ cpl_install() {
         flush
         mount -ur /mnt/EFS_RO || mount -u -r /dev/fs0p3 /mnt/EFS_RO
         flush
-        [ -n "$CNEW$CGONE" ] && CHANGED=1
         if [ "$COK" != 1 ]; then
-            if [ -n "$CGONE" ]; then
-                echo "CPL_PLUGIN_WRITE_FAILED (plugin removed, reinstall needed)"
-            else
+            # A restart only when the plugin HmiMain runs is gone or another one now, or a flash that fails every time
+            # restarts the CIC every time.
+            if [ -z "$CGONE" ]; then
                 echo "CPL_PLUGIN_WRITE_FAILED (nothing removed)"
+                [ -n "$CNEW" ] && CHANGED=1
+            elif [ -f "$CTARGET/CPPlugin.so" ] || [ -f "$CTARGET/CPPlugin.manifest" ]; then
+                echo "CPL_PLUGIN_WRITE_FAILED (could not be removed)"
+            else
+                echo "CPL_PLUGIN_WRITE_FAILED (plugin removed, reinstall needed)"
+                [ -n "$CHAD" ] && CHANGED=1
             fi
             ls -l "$CTARGET"
             rm -f /tmp/cpl_plugin.so /tmp/cpl_plugin.manifest
             return 1
         fi
-        [ -n "$CNEW" ] && echo CPL_PLUGIN_INSTALLED || echo CPL_PLUGIN_SAME
+        if [ -n "$CNEW" ]; then
+            echo CPL_PLUGIN_INSTALLED
+            CHANGED=1
+        else
+            echo CPL_PLUGIN_SAME
+        fi
     else
         echo CPL_PLUGIN_SAME
     fi
