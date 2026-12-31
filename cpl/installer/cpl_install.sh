@@ -1,7 +1,8 @@
 # CPPlugin (CarPlay) installer, sourced by the stick's copie_scr.sh. It shares that script's shell: $USB, $PLUG,
 # $V (dspload, for byte compares and the DSP image), inst (copy if different, verify, atomic rename), flush and
 # CHANGED (1 when anything was installed; copie_scr.sh then reboots once). An error stops the rest of this part
-# (CPL_INSTALL_STOPPED, CPL_FAILED=1). prog "<pct> <text>" reports each step (copie_scr.sh's: the install menu's bar).
+# (CPL_INSTALL_STOPPED, CPL_FAILED=1; CPL_STOP: what the screen says then, if not the general line). prog "<pct> <text>"
+# reports each step (copie_scr.sh's: the install menu's bar).
 #
 #   HDD   /mnt/hbdebug/cpl         : auxsrc, libcicplay.so, CPPlugin.xml, mfi/certificate.p7b + identity.pk8 (from the stick's MFI/)
 #   HDD   /mnt/hbdebug/cpl/icons   : OEM exit icon PNGs + optional label.txt (from the stick's ICONS/, if present)
@@ -263,6 +264,7 @@ cpl_hdd_check() {
     fi
     if [ "$NEEDKB" -gt 0 ] && [ "$FREEKB" -lt "$NEEDKB" ]; then
         echo "CPL_HDD_FULL /mnt/hbdebug: $FREEKB KB free, needs $NEEDKB KB. This install stopped before writing anything to the CIC."
+        cpl_full_dumps
         rm -f /tmp/cpl_dsp.bin
         return 1
     fi
@@ -556,9 +558,8 @@ cpl_free_kb() {
 }
 
 # cpl_no_space MKDIR_ERROR: when a folder on /mnt/hbdebug could not be made for lack of space, says which lack in the
-# log (the screen keeps the general stop line). df -k counts free blocks only: a
-# file system with blocks free but no free inode (or a damaged one) gives "No space left on device" on every new file
-# while df shows plenty free.
+# log (and on the screen only that it is full: cpl_full_dumps). df -k counts free blocks only: a file system with blocks
+# free but no free inode (or a damaged one) gives "No space left on device" on every new file while df shows plenty free.
 cpl_no_space() {
     case "$1" in *"No space left"*) ;; *) return 0 ;; esac
     cpl_free_kb /mnt/hbdebug
@@ -569,7 +570,19 @@ cpl_no_space() {
     else
         echo "CPL_HDD_FULL /mnt/hbdebug: ${FREEKB:-an unknown number of} KB free. This install stopped before" \
             "writing anything to the CIC."
+        cpl_full_dumps
     fi
+}
+
+# /mnt/hbdebug is full: with BMW's crash dumps on it, the log and the screen say where to delete them.
+cpl_full_dumps() {
+    for F in /mnt/hbdebug/core/*.core; do
+        [ -f "$F" ] || continue
+        echo "CPL_HDD_CRASH_DUMPS /mnt/hbdebug/core holds BMW's crash dumps. The install menu can delete them:" \
+            "Config, Delete crash dumps."
+        CPL_STOP="CIC HARD DISK FULL - CONFIG, DELETE CRASH DUMPS"
+        return 0
+    done
 }
 
 # SZKB: size of the file $1 in KB, rounded up (from ls -l); empty when unknown.

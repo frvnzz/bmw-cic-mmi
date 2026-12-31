@@ -7,7 +7,8 @@
  *   CIC: its file in /mnt/hbdebug/cpl, mirrored in the stick's CPLSET/ so the next CarPlay install keeps the choice.
  *   Not on the CIC yet: the stick's CPLSET/ alone, which CarPlay's install puts on the CIC (cpl_switches in
  *   cpl/installer/cpl_install.sh), so the first install comes with the choice in its one restart.
- * - Clear paired phones: CarPlay's pairing files in /mnt/hbdebug/cpl/state removed (im_pairing_clear). */
+ * - Clear paired phones: CarPlay's pairing files in /mnt/hbdebug/cpl/state removed (im_pairing_clear).
+ * - Delete crash dumps: the *.core files in /mnt/hbdebug/core, counted and deleted (im_dumps_*). */
 #ifndef INSTMENU_CIC_H
 #define INSTMENU_CIC_H
 
@@ -19,12 +20,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 #include "instmenu_text.h"
 
 typedef struct {
     const char *codingtool_path; /* e.g. "/opt/bin/codingtool" */
     const char *cpl_dir;         /* e.g. "/mnt/hbdebug/cpl" */
+    const char *core_dir;        /* e.g. "/mnt/hbdebug/core" */
     const char *stick_cplset;    /* e.g. "/fs/usb0/CPLSET" */
     const char *apnnav_path;     /* e.g. "/usr/bin/apnnav" (present on Asian CICs) */
     FILE *(*popen_fn)(const char *cmd, const char *mode);
@@ -579,6 +582,104 @@ static int im_pairing_clear(const im_cic_env *env, int *removed_out, const char 
     if (left) return -1;
     *err_code = "";
     return 0;
+}
+
+/* ---- BMW's crash dumps ----
+ * When one of BMW's programs crashes, the CIC writes <program>.core or <program>.<n>.core into /mnt/hbdebug/core and
+ * never deletes them. On some cars they fill the partition, and CarPlay, whose folder is on it, cannot be installed.
+ * Only regular *.core files directly in that folder count here: BMW's logs, core.counter and archive/ beside them stay. */
+#define IM_DUMPS_ENTRIES 20000 /* a damaged file system may give names without end */
+
+typedef struct {
+    int files;
+    unsigned long long bytes;
+} im_dumps;
+
+static int im_dump_there(const im_cic_env *env, const char *name, char *path, size_t n, struct stat *st) {
+    size_t len = strlen(name);
+    return len > 5 && !strcmp(name + len - 5, ".core") &&
+           snprintf(path, n, "%s/%s", env->core_dir, name) < (int)n && lstat(path, st) == 0 && S_ISREG(st->st_mode);
+}
+
+/* How many and how big; first_only: stops at the first. No folder, or one that cannot be read: none. */
+static void im_dumps_count(const im_cic_env *env, int first_only, im_dumps *d) {
+    char path[320];
+    struct stat st;
+    struct dirent *de;
+    int i;
+    DIR *dir = env->core_dir ? opendir(env->core_dir) : 0;
+    d->files = 0;
+    d->bytes = 0;
+    if (!dir) return;
+    for (i = 0; i < IM_DUMPS_ENTRIES && (de = readdir(dir)); i++)
+        if (im_dump_there(env, de->d_name, path, sizeof path, &st)) {
+            d->files++;
+            d->bytes += (unsigned long long)st.st_size;
+            if (first_only) break;
+        }
+    closedir(dir);
+}
+
+/* The disk itself refuses: no use in trying the other files. */
+static int im_disk_error(int err) {
+#ifdef EBADFSYS
+    if (err == EBADFSYS) return 1;
+#endif
+    return err == EIO || err == EROFS || err == ENOSPC;
+}
+
+/* Deletes them. step(ctx, removed) after each one: not 0 stops. *removed: how many went. 0 when none is left, or -1
+ * with the error. The folder is read again until a pass removes nothing: readdir may miss names while files go. */
+static int im_dumps_delete(const im_cic_env *env, int (*step)(void *ctx, int removed), void *ctx, int *removed,
+                           const char **err_code, const char **err_why) {
+    char path[320];
+    struct stat st;
+    struct dirent *de;
+    DIR *dir;
+    int i, before, left, end = 0;
+
+    *removed = 0;
+    *err_code = "instmenu.dumps.left";
+    *err_why = T_DUMPS_LEFT;
+    do {
+        before = *removed;
+        left = 0;
+        if (!(dir = opendir(env->core_dir))) {
+            im_cic_log(env, "dumps: opendir %s failed errno %d", env->core_dir, errno);
+            return -1;
+        }
+        for (i = 0; !end && i < IM_DUMPS_ENTRIES && (de = readdir(dir)); i++) {
+            if (!im_dump_there(env, de->d_name, path, sizeof path, &st)) continue;
+            if (unlink(path) == 0) {
+                ++*removed;
+                if (step(ctx, *removed)) {
+                    *err_code = "instmenu.dumps.stopped";
+                    *err_why = T_STOPPED;
+                    end = 1;
+                }
+            } else if (errno != ENOENT) {
+                int err = errno;
+                if (left++ < 5) im_cic_log(env, "dumps: unlink %s failed errno %d", path, err);
+                if (im_disk_error(err)) {
+                    *err_code = "instmenu.dumps.disk";
+                    *err_why = T_DUMPS_DISK;
+                    end = 1;
+                }
+            }
+        }
+        closedir(dir);
+    } while (!end && *removed > before);
+    im_cic_log(env, "dumps: %d deleted%s", *removed, end || left ? ", not all" : "");
+    if (end || left) return -1;
+    *err_code = *err_why = "";
+    return 0;
+}
+
+/* Free MB on the file system of path, -1 when not known. */
+static long im_free_mb(const char *path) {
+    struct statvfs v;
+    if (statvfs(path, &v) != 0) return -1;
+    return (long)(((unsigned long long)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize)) >> 20);
 }
 
 #endif
