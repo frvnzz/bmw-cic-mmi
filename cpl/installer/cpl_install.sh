@@ -582,7 +582,8 @@ cpl_size_kb() {
 
 # Logs of the CarPlay that ran since the last install, each collection in its own folder CPLOGS/<n>/, the first
 # free of 1..30. In it: the system log first (it keeps only the last minutes), a copy of BMW's crash dumps
-# and reset logs (/mnt/hbdebug/core, left on the car), then the CarPlay logs, moved (deleted from the car).
+# and reset logs (/mnt/hbdebug/core, left on the car; one that an earlier folder on the stick already has, byte for
+# byte, is only named in the log), then the CarPlay logs, moved (deleted from the car).
 # No arithmetic (the CIC has no expr): n from a fixed list.
 cpl_logs() {
     [ -d "$USB/CPLOGS" ] || mkdir "$USB/CPLOGS" || {
@@ -601,11 +602,21 @@ cpl_logs() {
     fi
     echo "LOGS -> CPLOGS/${L##*/}"
     sloginfo >"$L/slog.txt" 2>&1 && echo "LOG_SLOG" || echo "LOG_SLOG_FAILED"
+    HAD=
+    for N in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+        [ -d "$USB/CPLOGS/$N/core" ] && HAD="$HAD $N"
+    done
     if [ -d /mnt/hbdebug/core ] && mkdir "$L/core"; then
         ls -l /mnt/hbdebug/core >"$L/core/ls.txt" 2>&1
         for F in /mnt/hbdebug/core/*; do
             [ -f "$F" ] || continue
-            cp "$F" "$L/core/" && echo "LOG_CORE_COPIED ${F##*/}" || echo "LOG_CORE_COPY_FAILED ${F##*/}"
+            B=${F##*/}
+            for N in $HAD; do
+                [ -f "$USB/CPLOGS/$N/core/$B" ] && "$V" verify "$F" "$USB/CPLOGS/$N/core/$B" || continue
+                echo "LOG_CORE_ON_STICK $B (CPLOGS/$N/core)"
+                continue 2
+            done
+            cp "$F" "$L/core/" && echo "LOG_CORE_COPIED $B" || echo "LOG_CORE_COPY_FAILED $B"
         done
     fi
     for F in "$CDIR"/logs/*; do
