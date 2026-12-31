@@ -544,7 +544,7 @@ cpl_install() {
                 echo "CPL_PLUGIN_WRITE_FAILED (nothing removed)"
                 [ -n "$CNEW" ] && CHANGED=1
             elif [ -f "$CTARGET/CPPlugin.so" ] || [ -f "$CTARGET/CPPlugin.manifest" ]; then
-                echo "CPL_PLUGIN_WRITE_FAILED (could not be removed)"
+                echo "CPL_PLUGIN_WRITE_FAILED (not all of it could be removed)"
             else
                 echo "CPL_PLUGIN_WRITE_FAILED (plugin removed, reinstall needed)"
                 [ -n "$CHAD" ] && CHANGED=1
