@@ -578,6 +578,8 @@ cpl_no_space() {
 cpl_full_dumps() {
     for F in /mnt/hbdebug/core/*.core; do
         [ -f "$F" ] || continue
+        # the menu keeps this one then
+        [ "${F##*/}" = HmiMain.core ] && [ -f /mnt/hbdebug/cpl/autostart.run ] && continue
         echo "CPL_HDD_CRASH_DUMPS /mnt/hbdebug/core holds BMW's crash dumps. The install menu can delete them:" \
             "Config, Delete crash dumps."
         CPL_STOP="CIC HARD DISK FULL - CONFIG, DELETE CRASH DUMPS"

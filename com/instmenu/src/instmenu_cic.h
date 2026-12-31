@@ -592,6 +592,7 @@ static int im_pairing_clear(const im_cic_env *env, int *removed_out, const char 
  * start crashed HmiMain (cpl/src/plugin/cpl_auto_mark.h), and without it Auto-open would go on after a crash. */
 #define IM_DUMPS_ENTRIES 20000 /* a damaged file system may give names without end */
 #define IM_DUMPS_BAD 10        /* disk errors in a row: no use in trying the rest */
+#define IM_DUMPS_PASSES 10     /* and may say a file is gone that is not */
 
 typedef struct {
     int files;
@@ -654,12 +655,12 @@ static int im_dumps_delete(const im_cic_env *env, int (*step)(void *ctx, int rem
     struct stat st;
     struct dirent *de;
     DIR *dir;
-    int i, there, err, before, left, bad, end = 0;
+    int i, there, err, before, left, bad, pass = 0, end = 0;
 
     *removed = 0;
-    *err_code = "instmenu.dumps.left";
-    *err_why = T_DUMPS_LEFT;
     do {
+        *err_code = "instmenu.dumps.left";
+        *err_why = T_DUMPS_LEFT;
         before = *removed;
         left = bad = 0;
         if (!(dir = im_dumps_open(env))) {
@@ -703,6 +704,7 @@ static int im_dumps_delete(const im_cic_env *env, int (*step)(void *ctx, int rem
             }
         }
         closedir(dir);
+        if (*removed > before && ++pass == IM_DUMPS_PASSES) end = 1;
     } while (!end && *removed > before);
     im_cic_log(env, "dumps: %d deleted, %d failed%s", *removed, left, end ? ", stopped" : "");
     if (end || left) return -1;
