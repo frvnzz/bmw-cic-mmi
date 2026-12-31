@@ -78,8 +78,8 @@ and you can leave `MFI/` out: the identity installed the first time is kept. Aft
 has to be on the stick again.
 
 The settings in the new stick's `CPLSET/` replace the ones on the car: `drive.txt` (`0`, left-hand drive), `name.txt`
-(`BMW`), `buttons.txt`, `maxfps.txt` (`25`), Auto-open off (`autostart.off`) and Logging on (`logs.on`). If your car has
-other values, change the files on the new stick before you plug it in.
+(`BMW`), `buttons.txt`, `maxfps.txt` (`25`) and Logging on (`logs.on`). Auto-open is on afterwards unless the stick has
+`autostart.off`. If your car has other values, change the files on the new stick before you plug it in.
 
 ## CarPlay
 
