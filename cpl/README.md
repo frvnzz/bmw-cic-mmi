@@ -99,7 +99,7 @@ Wireless CarPlay needs a USB Wi-Fi + Bluetooth dongle with the Realtek **RTL8821
 | TP-Link Archer T600UB Nano | RTL8821CU | yes |
 | 2Plug BWA-260 | RTL8821CU | yes |
 | OT-WUA950NM | RTL8821CU | yes |
-| Gembird WNP-UA-018 | RTL8821CU | yes, plugged in before the CIC starts |
+| Gembird WNP-UA-018 | RTL8821CU | yes. It starts as a CD drive, so Connect can take a minute or two |
 | TP-Link Archer TX10UB Nano | RTL8851BU | no, another chip |
 | TP-Link Archer T2U Nano | RTL8811AU | no, it has no Bluetooth |
 | Cudy WU650 | RTL8811CU | no, it has no Bluetooth |
