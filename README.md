@@ -19,15 +19,15 @@ Clone with `--recurse-submodules` (or run `git submodule update --init --recursi
 
 ## Installing CarPlay
 
-1. Code the CIC as [below](#required-cic-coding).
+1. Check that you have a [CIC HIGH](FAQ.md#which-head-units-work), then code it as [below](#required-cic-coding).
 2. Unzip the newest [release](https://github.com/wdijahah/bmw-cic-mmi/releases) to the root of a FAT32 stick (partitioned as
    MBR), not into a folder.
 3. Put the `MFI/` folder with the two [MFi files](FAQ.md#where-do-i-get-the-carplay-mfi-files) next to `CPLSET/`.
 4. Wait until the CIC has fully started, then plug the stick into the **glovebox** port.
-5. Choose **Install CarPlay** with the iDrive knob. The CIC restarts once.
+5. Choose **Install CarPlay** with the iDrive knob. The CIC restarts once. Then take the stick out.
 6. Open **CD/Multimedia > Apple CarPlay**. Wired: plug the iPhone into the glovebox port, unlock it and tap Trust.
-   Wireless: plug in the [dongle](FAQ.md#which-wi-fi-adapter-do-i-need-for-wireless), choose **Phones > Add a phone** and
-   follow the steps on the screen.
+   If nothing happens, press **Connect**. Wireless: plug the [dongle](FAQ.md#which-wi-fi-adapter-do-i-need-for-wireless)
+   into that port, choose **Phones > Add a phone** and follow the steps on the screen.
 
 If something goes wrong, look up [the message on the CarPlay page](FAQ.md#what-does-the-message-on-the-carplay-page-mean).
 

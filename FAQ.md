@@ -10,6 +10,8 @@
   - [Why does the stick do nothing?](#why-does-the-stick-do-nothing)
   - [How do I update to a new release?](#how-do-i-update-to-a-new-release)
 - [CarPlay](#carplay)
+  - [What does the message on the CarPlay page mean?](#what-does-the-message-on-the-carplay-page-mean)
+  - [Is my CIC's video chip faulty?](#is-my-cics-video-chip-faulty)
   - [Where do I get the CarPlay MFi files?](#where-do-i-get-the-carplay-mfi-files)
   - [Which Wi-Fi adapter do I need for wireless?](#which-wi-fi-adapter-do-i-need-for-wireless)
   - [Why does the phone charge but wired CarPlay never start?](#why-does-the-phone-charge-but-wired-carplay-never-start)
@@ -87,7 +89,7 @@ The CIC shows them in its own language, where CarPlay has it. These are the Engl
 | Unsupported Version | CarPlay doesn't know your HmiMain build | see [unsupported builds](#what-if-my-hmimain-build-or-dsp-image-is-not-supported) |
 | Invalid Certificate | the two files in `MFI/` are missing or don't belong together | install again with both in `MFI/` on the stick |
 | Corrupt Install | files of CarPlay are missing on the CIC | install again |
-| No iPhone in CarPlay mode | the iPhone didn't answer over USB | try another cable in the glovebox port, unlock the iPhone and tap Trust |
+| No iPhone in CarPlay mode | the CIC sees no iPhone on USB, or doesn't know your Wi-Fi dongle | Cable: try another one in the glovebox port, unlock the iPhone and tap Trust. If it worked before, restart the CIC. Wireless: check the dongle's [chip](#which-wi-fi-adapter-do-i-need-for-wireless) |
 | Wi-Fi dongle failed | the dongle has another chip, or the CIC's USB still holds it | check the [chip](#which-wi-fi-adapter-do-i-need-for-wireless), else wait a minute and press Connect again |
 | Bluetooth USB failed | the dongle's Bluetooth wasn't found | use a dongle that has Wi-Fi and Bluetooth |
 | Not responding | the CIC is still busy, mostly right after its start | wait a minute and press Connect again |
@@ -98,11 +100,11 @@ For any other message, or if that doesn't help, open an issue with the logs.
 
 ### Is my CIC's video chip faulty?
 
-If there's never a picture, with no release, it may be. CarPlay's picture comes from the chip that also plays video DVDs
-(the DM642), so a DVD shows it: uninstall CarPlay in the install menu, restart the CIC and play a video DVD. If that hangs
-on "Checking", freezes or stays black, the chip is most likely faulty and no release can fix it. Another CIC fixed it for
-two people here (#188, #370). Resoldering the chip is said to help too, but nobody here has confirmed that. If the DVD
-plays, open an issue with the logs.
+If no release ever shows a picture, it may be. CarPlay's picture comes from the chip that also plays video DVDs (the
+DM642), so a DVD shows it: unplug the iPhone and the Wi-Fi dongle, restart the CIC and play a video DVD for a few minutes.
+If it hangs on "Checking", freezes or stays black, the chip is most likely faulty and no release can fix it. Another CIC
+fixed it for one person here (#370). Resoldering the chip is said to help too, but nobody here has confirmed that. If the
+DVD plays, open an issue with the logs.
 
 ### Where do I get the CarPlay MFi files?
 
