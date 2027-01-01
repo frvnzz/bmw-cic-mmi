@@ -24,7 +24,8 @@
 #define ASK_MAX 12
 #define CONNECT_TIMEOUT_MS 2000
 #define ANSWER_TIMEOUT_MS 4000
-#define CP_CTRL_UNPUBLISHED 6   /* questions (about 23 s after the join) before cfg.unpublished */
+#define CP_CTRL_UNPUBLISHED 4   /* questions (7 s after the join) before cfg.unpublished: an iPhone that starts CarPlay
+                                 * comes sooner, most within 1 s, and one that waits for the call waits for good */
 
 struct cp_ctrl {
     struct cp_ctrl_cfg cfg;

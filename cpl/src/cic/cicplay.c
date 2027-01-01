@@ -1538,7 +1538,7 @@ struct recall_state {
 };
 
 /* Links dropped by call_back until CarPlay comes: each is followed by a new join, so by cp_ctrl's question about
- * 23 s later; after these the phone is left as it is until Connect. */
+ * 7 s later; after these the phone is left as it is until Connect. */
 #define RECALL_RELINK_MAX 2
 
 /* Calls the phone over Bluetooth. If it still holds its Bluetooth link with iAP2 done and no CarPlay (after a CIC restart
