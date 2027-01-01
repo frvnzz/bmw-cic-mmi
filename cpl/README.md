@@ -155,11 +155,11 @@ has it, `logs.on` and `popups.on` only when the stick has them.
 **Auto-open** starts CarPlay by itself when an iPhone is plugged in or a paired one is near the dongle, and opens the page
 once the picture runs. The reasons its row can give:
 
-- **crash**: the CIC crashed or was switched off during two automatic starts in a row, or wrote a crash dump during one.
-  Auto-open stays off until you switch it on again.
+- **crash**: the CIC crashed during an automatic start, or two in a row were cut short (the CIC restarted or was switched
+  off). Auto-open stays off until you switch it on again.
 - **pause**: two automatic starts in a row had no picture. It tries again the next time the car is switched on, or when you
   switch it on here.
-- **noUSB**: the CIC's USB could not be watched. Switch Auto-open on again or restart the CIC.
+- **noUSB**: the CIC's USB could not be watched. Switch Auto-open off and on again, or restart the CIC.
 - **noHMI**: the HmiMain build is not supported.
 
 The page is a plain RHMI state. Its rows are `checkbox` components: `model` is a `raBoolModel` (the tick, sent with
@@ -200,8 +200,8 @@ stick ([install menu](../com/instmenu/README.md)). `name.txt`, `drive.txt`, `max
 characters) counts as no file on the CIC; the installer copies it anyway. `dark.txt` ([Dark mode](#dark-mode)) is set on
 the CIC only; the installer never touches it.
 
-`ICONS/` at the stick's root holds the pictures (PNG) of the icon that leads from CarPlay back to the CIC, and optionally
-`label.txt` with its name (without it: `BMW`). A stick with `ICONS/` replaces the ones on the CIC, a stick without it
+`ICONS/` at the stick's root holds the pictures of the icon that leads from CarPlay back to the CIC (square PNGs, 32 to 512
+pixels), and optionally `label.txt` with its name (without it: `BMW`). A stick with `ICONS/` replaces the ones on the CIC, a stick without it
 leaves them.
 
 ## CIC messages over CarPlay
@@ -239,8 +239,9 @@ records both language numbers and every request, answer and page update.
 
 ## Android Auto on the same CIC
 
-CarPlay and Android Auto ([`../aa/`](../aa/README.md) 1.1.2, installed by its own stick) can be used one after the other
-without a CIC reboot. Only before installing or updating CarPlay, restart the CIC and don't start Android Auto: its DSP
+This describes Android Auto 1.1.2, the version in [`../aa/`](../aa/README.md), installed by its own stick.
+
+CarPlay and Android Auto can be used one after the other without a CIC reboot. Only before installing or updating CarPlay, restart the CIC and don't start Android Auto: its DSP
 image is in place until the next restart, and the installer can stop on it with `DSP_PATCH_FAILED`.
 Only CarPlay does anything for this; Android Auto is used as it is. Each plugin links its own patched DSP image over
 the car's `dvd_dm642.bin` (a link in RAM, `dspload on`), and both hook the same steering-wheel keys.
