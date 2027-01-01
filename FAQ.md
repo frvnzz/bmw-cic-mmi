@@ -78,6 +78,32 @@ and you can leave `MFI/` out: the identity installed the first time is kept.
 
 ## CarPlay
 
+### What does the message on the CarPlay page mean?
+
+The CIC shows them in its own language, where CarPlay has it. These are the English ones:
+
+| Message | Why | What to do |
+| --- | --- | --- |
+| Unsupported Version | CarPlay doesn't know your HmiMain build | see [unsupported builds](#what-if-my-hmimain-build-or-dsp-image-is-not-supported) |
+| Invalid Certificate | the two files in `MFI/` are missing or don't belong together | install again with both in `MFI/` on the stick |
+| Corrupt Install | files of CarPlay are missing on the CIC | install again |
+| No iPhone in CarPlay mode | the iPhone didn't answer over USB | try another cable in the glovebox port, unlock the iPhone and tap Trust |
+| Wi-Fi dongle failed | the dongle has another chip, or the CIC's USB still holds it | check the [chip](#which-wi-fi-adapter-do-i-need-for-wireless), else wait a minute and press Connect again |
+| Bluetooth USB failed | the dongle's Bluetooth wasn't found | use a dongle that has Wi-Fi and Bluetooth |
+| Not responding | the CIC is still busy, mostly right after its start | wait a minute and press Connect again |
+| No picture, Player error | the CIC's video chip gave no picture, or its helper stopped | restart the CIC. If it comes back every time, see [the next question](#is-my-cics-video-chip-faulty) |
+| Microphone refused | the CIC doesn't give CarPlay the microphone | see [the microphone](#why-is-there-no-microphone-in-siri-or-calls) |
+
+For any other message, or if that doesn't help, open an issue with the logs.
+
+### Is my CIC's video chip faulty?
+
+If there's never a picture, with no release, it may be. CarPlay's picture comes from the chip that also plays video DVDs
+(the DM642), so a DVD shows it: uninstall CarPlay in the install menu, restart the CIC and play a video DVD. If that hangs
+on "Checking", freezes or stays black, the chip is most likely faulty and no release can fix it. Another CIC fixed it for
+two people here (#188, #370). Resoldering the chip is said to help too, but nobody here has confirmed that. If the DVD
+plays, open an issue with the logs.
+
 ### Where do I get the CarPlay MFi files?
 
 `certificate.p7b` and `identity.pk8` are not in the release, and the maintainers do not hand them out, so please do
@@ -98,7 +124,16 @@ check the iOS version first: see [Which iPhones work?](#which-iphones-work).
 
 ### Why is there no microphone in Siri or calls?
 
-Open an issue with `CPLINSTALL.TXT` from the stick.
+Check these first:
+
+1. **Coding:** `SVS` and `MIC_OVER_MOST` on the CIC, and with a Combox its `BT_EIN_AUS`, see the
+   [table](README.md#required-cic-coding).
+2. **Microphone:** CarPlay uses the car's own, never the iPhone's. A car without one needs it retrofitted.
+3. **Time:** the CIC's speech part is ready about a minute after the start. Siri and calls before that stay silent at first.
+4. **Language:** try it with the CIC's menu in English. If it works then, say in the issue which language it was.
+
+Still silent? Turn **Logging** on in CarPlay's Settings, press Disconnect and Connect, and make a short call. Then plug the
+install stick in and open an issue with `CPLINSTALL.TXT`, `INSTMENU.TXT` and the `CPLOGS/` folder without `core`.
 
 ### Why does the music stop while navigation speaks?
 
