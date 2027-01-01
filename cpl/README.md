@@ -200,9 +200,9 @@ stick ([install menu](../com/instmenu/README.md)). `name.txt`, `drive.txt`, `max
 characters) counts as no file on the CIC; the installer copies it anyway. `dark.txt` ([Dark mode](#dark-mode)) is set on
 the CIC only; the installer never touches it.
 
-`ICONS/` at the stick's root holds the pictures of the icon that leads from CarPlay back to the CIC (square PNGs, 32 to 512
-pixels), and optionally `label.txt` with its name (without it: `BMW`). A stick with `ICONS/` replaces the ones on the CIC, a stick without it
-leaves them.
+`ICONS/` at the stick's root holds the pictures of the icon that leads from CarPlay back to the CIC (square PNGs, 32
+to 512 pixels), and optionally `label.txt` with its name (without it: `BMW`). A stick with `ICONS/` replaces the ones
+on the CIC, a stick without it leaves them.
 
 ## CIC messages over CarPlay
 
@@ -241,10 +241,11 @@ records both language numbers and every request, answer and page update.
 
 This describes Android Auto 1.1.2, the version in [`../aa/`](../aa/README.md), installed by its own stick.
 
-CarPlay and Android Auto can be used one after the other without a CIC reboot. Only before installing or updating CarPlay, restart the CIC and don't start Android Auto: its DSP
-image is in place until the next restart, and the installer can stop on it with `DSP_PATCH_FAILED`.
-Only CarPlay does anything for this; Android Auto is used as it is. Each plugin links its own patched DSP image over
-the car's `dvd_dm642.bin` (a link in RAM, `dspload on`), and both hook the same steering-wheel keys.
+CarPlay and Android Auto can be used one after the other without a CIC reboot. Only before installing or updating
+CarPlay, restart the CIC and don't start Android Auto: its DSP image is in place until the next restart, and the
+installer can stop on it with `DSP_PATCH_FAILED`. Only CarPlay does anything for this; Android Auto is used as it is.
+Each plugin links its own patched DSP image over the car's `dvd_dm642.bin` (a link in RAM, `dspload on`), and both
+hook the same steering-wheel keys.
 
 - **DSP image.** CarPlay's `dspload on` removes Android Auto's link before it links its own image (the DSP is then
   rebooted, as in the first session of a boot). When Android Auto is installed (`/mnt/hbdebug/aap/dvd_dm642_aa.bin`
