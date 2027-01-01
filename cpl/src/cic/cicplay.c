@@ -150,7 +150,7 @@ static int g_said_has_wifi;
  * CarPlay spec, 23.2.5 and 23.2.5.6). Set by the plugin (CICPLAY_IN_RECALL) and cp_ctrl, done by the worker. */
 static volatile int g_recall_off;         /* CPL_RECALL_HOLD until CPL_RECALL_ALLOW */
 static volatile int g_recall_now;         /* CPL_RECALL_NOW waits for the worker */
-static volatile int g_recall_unpublished; /* the phone is on our Wi-Fi without _carplay-ctrl._tcp: 1 for 7 s, 2 for 23 s */
+static volatile int g_recall_unpublished; /* on our Wi-Fi without _carplay-ctrl._tcp: 1 for 7 s, 2 for 23 s */
 
 /* ---------------- media: only while the plugin holds the route ---------------- */
 #define AUDIO_SLOTS 4                  /* stream types 100..103 */
