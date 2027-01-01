@@ -31,12 +31,12 @@ MFI_DIR=/path/to/mfi ICONS_DIR=/path/to/icons \
     python3 cpl/tools/build.py --out /path/to/out
 ```
 
+This makes a stick that installs without a menu. The releases' stick, `cic_install-<version>.zip`, has the
+[install menu](../com/instmenu/README.md), and nothing in the repository builds that one yet.
+
 The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/cic_cpl-<version>.zip` is the same
 without the MFi identity, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
 without the DSP decoder blobs (the TI tools are then not needed).
-
-This stick installs without a menu. The releases' stick, `cic_install-<version>.zip`, has the
-[install menu](../com/instmenu/README.md), and nothing in the repository builds that one yet.
 
 ## Supported HmiMain builds
 
@@ -152,6 +152,13 @@ same switch as **Auto-open** in the install menu's **Config**. Everything else i
 [`CPLSET/`](#settings-on-the-stick-cplset)). A stick installed later also sets these three: `autostart.off` as the stick
 has it, `logs.on` and `popups.on` only when the stick has them.
 
+The page is a plain RHMI state. Its rows are `checkbox` components: `model` is a `raBoolModel` (the tick, sent with
+`PluginApp::updateModel(unsigned, bool)`), `textModel` the text. HmiMain does not move the tick when a row is pushed, it
+only shows the model. The blank line and the "Not saved" line are labels with property 2 (selectable) off, as in BMW's own
+pages, so the knob passes over them. The page's title is its hmiState's `textModel`, so it can be translated, with the English title in
+`text`. The texts and ticks come from libcicplay.so, which the Settings button loads as Connect does; should HmiMain lack
+that `updateModel`, a row that is on has a `*` before its name.
+
 **Auto-open** starts CarPlay by itself when an iPhone is plugged in or a paired one is near the dongle, and opens the page
 once the picture runs. The reasons its row can give:
 
@@ -161,13 +168,6 @@ once the picture runs. The reasons its row can give:
   switch it on here.
 - **noUSB**: the CIC's USB could not be watched. Switch Auto-open off and on again, or restart the CIC.
 - **noHMI**: the HmiMain build is not supported.
-
-The page is a plain RHMI state. Its rows are `checkbox` components: `model` is a `raBoolModel` (the tick, sent with
-`PluginApp::updateModel(unsigned, bool)`), `textModel` the text. HmiMain does not move the tick when a row is pushed, it
-only shows the model. The blank line and the "Not saved" line are labels with property 2 (selectable) off, as in BMW's own
-pages, so the knob passes over them. The page's title is its hmiState's `textModel`, so it can be translated, with the English title in
-`text`. The texts and ticks come from libcicplay.so, which the Settings button loads as Connect does; should HmiMain lack
-that `updateModel`, a row that is on has a `*` before its name.
 
 ## Settings on the stick (`CPLSET/`)
 
