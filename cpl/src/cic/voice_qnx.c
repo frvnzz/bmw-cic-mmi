@@ -49,8 +49,9 @@
 /* Output timing. */
 #define PREBUF_SAMPLES (VQ_RATE * 35 / 100)   /* 0.35 s before the device opens */
 #define RING_SAMPLES (VQ_RATE * 8)            /* per stream: 8 s, 256 KB */
-#define PROMPT_RING_SAMPLES (VQ_RATE * 30)    /* a prompt: 30 s, 960 KB. All of it may have to wait for 0x58: with the CPU
-                                                 at 100% the HMI thread asked for it up to 19 s late (#390) */
+#define PROMPT_RING_SAMPLES (VQ_RATE * 30)    /* a prompt: 30 s, 960 KB. It may have to wait for 0x58: with the CPU at
+                                                 100% the HMI thread asked for it up to 19 s late (#390). One that still
+                                                 waits WAIT_MAX_MS after its last sound is dropped */
 #define PKT_FRAMES_MAX 2048                   /* ap_audio.c receives at most 4096 bytes */
 #define SILENCE_PEAK 4                        /* |sample| <= this is digital silence */
 #define OPUS_SILENCE_PEAK 32                  /* ... decoded from Opus: zeros come out as up to 11 (noise fill) */
